@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PICKLEBALL – Court Booking</title>
+  <style>
+    :root {
+      --green: #1a7a3a;
+      --green-dark: #0f4d24;
+      --green-light: #2d9e52;
+      --yellow: #f5d76e;
+      --yellow-bright: #ffe566;
+      --court: #2e8b57;
+      --bg: #0b1f12;
+      --card: #132a1a;
+      --text: #f0f7f2;
+      --muted: #a8c4b0;
+      --danger: #e74c3c;
+      --success: #27ae60;
+      --radius: 14px;
+      --shadow: 0 8px 32px rgba(0,0,0,0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ========== HERO ========== */
+    .hero {
+      position: relative;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(160deg, #0b1f12 0%, #1a3d28 40%, #0f4d24 100%);
+      overflow: hidden;
+      text-align: center;
+      padding: 2rem 1rem;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(245,215,110,0.12) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(46,139,87,0.25) 0%, transparent 45%);
+      pointer-events: none;
+    }
+
+    /* Decorative pickleballs */
+    .ball {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffe566, #f5d76e 40%, #d4a84b);
+      box-shadow: inset -4px -4px 10px rgba(0,0,0,0.25), 0 0 20px rgba(245,215,110,0.3);
+      opacity: 0.85;
+      z-index: 0;
+    }
+    .ball::after {
+      content: "";
+      position: absolute;
+      inset: 18%;
+      border: 2px solid rgba(0,0,0,0.15);
+      border-radius: 50%;
+    }
+    .ball-1 { width: 90px; height: 90px; top: 12%; left: 8%; animation: float 7s ease-in-out infinite; }
+    .ball-2 { width: 60px; height: 60px; top: 65%; right: 10%; animation: float 9s ease-in-out infinite 1s; }
+    .ball-3 { width: 45px; height: 45px; bottom: 18%; left: 18%; animation: float 6s ease-in-out infinite 0.5s; }
+    .ball-4 { width: 70px; height: 70px; top: 25%; right: 15%; animation: float 8s ease-in-out infinite 1.5s; opacity: 0.6; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-18px) rotate(12deg); }
+    }
+
+    .hero-content { position: relative; z-index: 2; }
+
+    .hero h1 {
+      font-size: clamp(3.2rem, 14vw, 7rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 0.9;
+      background: linear-gradient(180deg, #fff 0%, var(--yellow-bright) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 4px 30px rgba(245,215,110,0.3);
+      margin-bottom: 0.4rem;
+    }
+
+    .hero .tagline {
+      font-size: clamp(0.95rem, 3vw, 1.25rem);
+      color: var(--muted);
+      margin-bottom: 2.2rem;
+      font-weight: 500;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 1.8rem;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--muted);
+      font-size: 0.8rem;
+      opacity: 0.7;
+      animation: bounce 2s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(6px); }
+    }
+
+    /* ========== MAIN SECTIONS ========== */
+    .section {
+      padding: 1.5rem 1rem 2.5rem;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Court Tabs */
+    .court-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .court-tab {
+      background: var(--card);
+      border: 2px solid transparent;
+      border-radius: var(--radius);
+      padding: 1.1rem 0.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .court-tab:hover, .court-tab:focus {
+      border-color: var(--yellow);
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(245,215,110,0.2);
+    }
+    .court-tab.active {
+      background: linear-gradient(145deg, var(--green), var(--green-dark));
+      border-color: var(--yellow);
+      box-shadow: 0 0 0 2px var(--yellow);
+    }
+    .court-tab .letter {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--yellow-bright);
+      display: block;
+      line-height: 1;
+    }
+    .court-tab .label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .court-tab.active .label { color: #d4f0dc; }
+
+    /* General Info Button */
+    .btn-general {
+      width: 100%;
+      background: transparent;
+      border: 1.5px dashed var(--muted);
+      color: var(--muted);
+      padding: 0.85rem;
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 1.5rem;
+      transition: all 0.2s;
+    }
+    .btn-general:hover {
+      border-color: var(--yellow);
+      color: var(--yellow);
+      background: rgba(245,215,110,0.08);
+    }
+
+    /* Calendar */
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .calendar-header h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+    .nav-btn {
+      background: var(--card);
+      border: none;
+      color: var(--text);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+    .nav-btn:hover { background: var(--green); }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 1.5rem;
+    }
+    .day-name {
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--muted);
+      padding: 0.4rem 0;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .day-cell {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--card);
+      transition: all 0.15s;
+      border: 2px solid transparent;
+    }
+    .day-cell:hover:not(.empty):not(.past) {
+      border-color: var(--yellow);
+      background: rgba(245,215,110,0.15);
+    }
+    .day-cell.selected {
+      background: var(--green);
+      border-color: var(--yellow);
+      color: #fff;
+    }
+    .day-cell.today { box-shadow: inset 0 0 0 2px var(--yellow); }
+    .day-cell.past, .day-cell.empty {
+      opacity: 0.3;
+      cursor: default;
+      pointer-events: none;
+    }
+    .day-cell.has-booking::after {
+      content: "";
+      position: absolute;
+      bottom: 4px;
+      width: 5px;
+      height: 5px;
+      background: var(--yellow);
+      border-radius: 50%;
+    }
+    .day-cell { position: relative; }
+
+    /* Time slots */
+    .slots-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      color: var(--muted);
+    }
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .slot {
+      background: var(--card);
+      border: 2px solid transparent;
+      border-radius: 10px;
+      padding: 0.7rem 0.4rem;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .slot:hover:not(.booked):not(.locked) {
+      border-color: var(--yellow);
+      background: rgba(245,215,110,0.12);
+    }
+    .slot.selected {
+      background: var(--green);
+      border-color: var(--yellow);
+    }
+    .slot.booked {
+      background: #2a1a1a;
+      color: #e74c3c;
+      opacity: 0.7;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+    .slot.locked {
+      background: #2a2a1a;
+      color: #f39c12;
+      opacity: 0.8;
+      cursor: not-allowed;
+    }
+
+    /* Booking Form */
+    .form-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      box-shadow: var(--shadow);
+      margin-top: 1rem;
+    }
+    .form-group {
+      margin-bottom: 1.1rem;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      border: 2px solid #2a3f30;
+      background: #0f1f15;
+      color: var(--text);
+      font-size: 1rem;
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+    }
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: var(--yellow);
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    .price-tag {
+      background: rgba(245,215,110,0.12);
+      border: 1px solid rgba(245,215,110,0.3);
+      border-radius: 10px;
+      padding: 0.9rem;
+      text-align: center;
+      margin: 1rem 0;
+    }
+    .price-tag .amount {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--yellow-bright);
+    }
+    .price-tag .note {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 1rem;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--yellow-bright), #e8c547);
+      color: #1a2e1a;
+      box-shadow: 0 4px 18px rgba(245,215,110,0.35);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(245,215,110,0.45); }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-secondary {
+      background: transparent;
+      border: 2px solid var(--muted);
+      color: var(--muted);
+      margin-top: 0.6rem;
+    }
+    .btn-secondary:hover { border-color: var(--text); color: var(--text); }
+
+    /* Error / Success messages */
+    .msg {
+      padding: 0.9rem 1rem;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    .msg.error {
+      background: rgba(231,76,60,0.15);
+      border: 1px solid var(--danger);
+      color: #ff8a7a;
+    }
+    .msg.success {
+      background: rgba(39,174,96,0.15);
+      border: 1px solid var(--success);
+      color: #7ddea0;
+    }
+    .msg.warning {
+      background: rgba(243,156,18,0.15);
+      border: 1px solid #f39c12;
+      color: #f5c26b;
+    }
+    .msg.show { display: block; }
+
+    /* ========== PAYMENT PAGE ========== */
+    .payment-page {
+      display: none;
+      min-height: 100dvh;
+      padding: 1.5rem 1rem;
+      max-width: 420px;
+      margin: 0 auto;
+      flex-direction: column;
+      align-items: center;
+    }
+    .payment-page.active { display: flex; }
+
+    .timer-box {
+      background: var(--card);
+      border-radius: 50%;
+      width: 110px;
+      height: 110px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      border: 4px solid var(--yellow);
+      box-shadow: 0 0 25px rgba(245,215,110,0.25);
+    }
+    .timer-box .time {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--yellow-bright);
+      line-height: 1;
+    }
+    .timer-box .label {
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .timer-box.urgent {
+      border-color: var(--danger);
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 15px rgba(231,76,60,0.3); }
+      50% { box-shadow: 0 0 30px rgba(231,76,60,0.6); }
+    }
+
+    .qr-box {
+      background: #fff;
+      padding: 1.2rem;
+      border-radius: 16px;
+      margin-bottom: 1.2rem;
+      box-shadow: var(--shadow);
+    }
+    .qr-placeholder {
+      width: 200px;
+      height: 200px;
+      background: #f8f8f8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      border: 8px solid #111;
+    }
+    .qr-placeholder .qr-pattern {
+      width: 160px;
+      height: 160px;
+      background:
+        repeating-linear-gradient(0deg, #111 0 4px, transparent 4px 8px),
+        repeating-linear-gradient(90deg, #111 0 4px, transparent 4px 8px);
+      opacity: 0.9;
+    }
+    .qr-placeholder .center-logo {
+      position: absolute;
+      width: 42px;
+      height: 42px;
+      background: var(--green);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: var(--yellow);
+      font-size: 1.1rem;
+      border: 3px solid #fff;
+    }
+
+    .payment-info {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      width: 100%;
+    }
+    .payment-info h2 {
+      font-size: 1.3rem;
+      margin-bottom: 0.4rem;
+    }
+    .payment-info .amount {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--yellow-bright);
+    }
+    .payment-info .details {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 0.5rem;
+    }
+
+    /* Modal / Overlay messages */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1.5rem;
+    }
+    .overlay.show { display: flex; }
+    .overlay-card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 2rem 1.5rem;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .overlay-card h3 {
+      font-size: 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+    .overlay-card p {
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+      font-size: 0.95rem;
+    }
+
+    /* Availability overview */
+    .overview-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .overview-item {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+    .overview-item .court-badge {
+      background: var(--green);
+      color: var(--yellow);
+      font-weight: 800;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+    .overview-item .status {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .status.available { color: var(--success); }
+    .status.booked { color: var(--danger); }
+    .status.locked { color: #f39c12; }
+
+    .hidden { display: none !important; }
+
+    /* Footer note */
+    .footer-note {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding: 1.5rem 1rem 2rem;
+      opacity: 0.7;
+    }
+
+    /* Mobile tweaks */
+    @media (max-width: 400px) {
+      .form-row { grid-template-columns: 1fr; }
+      .slots-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== HOME / BOOKING VIEW ========== -->
+  <div id="homeView">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="ball ball-1"></div>
+      <div class="ball ball-2"></div>
+      <div class="ball ball-3"></div>
+      <div class="ball ball-4"></div>
+      <div class="hero-content">
+        <h1>PICKLEBALL</h1>
+        <p class="tagline">Book your court • ₱350 / hour</p>
+      </div>
+      <div class="scroll-hint">↓ Scroll to book</div>
+    </section>
+
+    <div class="section">
+      <h2 class="section-title">Choose Court</h2>
+      <div class="court-tabs">
+        <button class="court-tab active" data-court="A" onclick="selectCourt('A')">
+          <span class="letter">A</span>
+          <span class="label">Court A</span>
+        </button>
+        <button class="court-tab" data-court="B" onclick="selectCourt('B')">
+          <span class="letter">B</span>
+          <span class="label">Court B</span>
+        </button>
+        <button class="court-tab" data-court="C" onclick="selectCourt('C')">
+          <span class="letter">C</span>
+          <span class="label">Court C</span>
+        </button>
+      </div>
+
+      <button class="btn-general" onclick="showOverview()">
+        📅 View All Courts &amp; Availabilities
+      </button>
+
+      <!-- Calendar -->
+      <div class="calendar-header">
+        <button class="nav-btn" onclick="changeMonth(-1)">‹</button>
+        <h3 id="monthLabel">December 2026</h3>
+        <button class="nav-btn" onclick="changeMonth(1)">›</button>
+      </div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+
+      <div id="slotsSection" class="hidden">
+        <div class="slots-title" id="slotsTitle">Select time (1 hour min)</div>
+        <div class="slots-grid" id="slotsGrid"></div>
+      </div>
+
+      <!-- Booking Form -->
+      <div id="bookingForm" class="form-card hidden">
+        <div id="formError" class="msg error"></div>
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="fullName" placeholder="Juan Dela Cruz" autocomplete="name" required />
+        </div>
+        <div class="form-group">
+          <label>Facebook Account *</label>
+          <input type="text" id="fbAccount" placeholder="facebook.com/yourname or @username" required />
+        </div>
+        <div class="form-group">
+          <label>Phone Number *</label>
+          <input type="tel" id="phone" placeholder="09XX XXX XXXX" autocomplete="tel" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Hours</label>
+            <select id="duration" onchange="updatePrice()">
+              <option value="1">1 hour</option>
+              <option value="2">2 hours</option>
+              <option value="3">3 hours</option>
+              <option value="4">4 hours</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Selected</label>
+            <input type="text" id="selectedInfo" readonly style="background:#1a2e1a; color:var(--yellow);" />
+          </div>
+        </div>
+        <div class="price-tag">
+          <div class="amount" id="priceAmount">₱350</div>
+          <div class="note">Rental fee • ₱350 per hour</div>
+        </div>
+        <button class="btn btn-primary" id="btnProceed" onclick="proceedToPayment()">Proceed to Payment</button>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      Operation hours: 5:00 AM – 10:00 PM • Courts A, B &amp; C
+    </div>
+  </div>
+
+  <!-- ========== PAYMENT VIEW ========== -->
+  <div id="paymentView" class="payment-page">
+    <div class="timer-box" id="timerBox">
+      <div class="time" id="timerDisplay">5:00</div>
+      <div class="label">Time left</div>
+    </div>
+
+    <div class="qr-box">
+      <div class="qr-placeholder">
+        <div class="qr-pattern"></div>
+        <div class="center-logo">PB</div>
+      </div>
+    </div>
+
+    <div class="payment-info">
+      <h2>Scan to Pay</h2>
+      <div class="amount" id="payAmount">₱350</div>
+      <div class="details" id="payDetails">Court A • Dec 15 • 8:00 AM – 9:00 AM</div>
+    </div>
+
+    <button class="btn btn-primary" onclick="completePayment()">Payment Completed</button>
+    <button class="btn btn-secondary" onclick="cancelPayment()">Cancel &amp; Go Back</button>
+  </div>
+
+  <!-- ========== OVERVIEW MODAL ========== -->
+  <div id="overviewOverlay" class="overlay">
+    <div class="overlay-card" style="max-width: 380px; max-height: 80vh; overflow-y: auto;">
+      <h3>All Courts Availability</h3>
+      <p style="font-size:0.85rem; margin-bottom:1rem;">Today &amp; upcoming (next 7 days)</p>
+      <div id="overviewContent" class="overview-list"></div>
+      <button class="btn btn-primary" style="margin-top:1.2rem;" onclick="closeOverview()">Close</button>
+    </div>
+  </div>
+
+  <!-- ========== RESULT OVERLAY ========== -->
+  <div id="resultOverlay" class="overlay">
+    <div class="overlay-card">
+      <h3 id="resultTitle">Success</h3>
+      <p id="resultMessage"></p>
+      <button class="btn btn-primary" onclick="closeResult()">Back to Homepage</button>
+    </div>
+  </div>
+
+  <script>
+    // ========== STATE ==========
+    const HOURS = [5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]; // start hours (5AM–9PM last start for 1hr ending 10PM)
+    const PRICE_PER_HOUR = 350;
+    const LOCK_MINUTES = 5;
+
+    let currentCourt = 'A';
+    let currentDate = new Date(); // viewed month
+    let selectedDate = null; // YYYY-MM-DD
+    let selectedStart = null;
+    let pendingBooking = null; // temp data while on payment
+    let timerInterval = null;
+    let lockKey = null;
+
+    // ========== STORAGE HELPERS ==========
+    function getBookings() {
+      try {
+        return JSON.parse(localStorage.getItem('pb_bookings') || '[]');
+      } catch { return []; }
+    }
+    function saveBookings(arr) {
+      localStorage.setItem('pb_bookings', JSON.stringify(arr));
+    }
+    function getLocks() {
+      try {
+        return JSON.parse(localStorage.getItem('pb_locks') || '{}');
+      } catch { return {}; }
+    }
+    function saveLocks(obj) {
+      localStorage.setItem('pb_locks', JSON.stringify(obj));
+    }
+
+    function cleanExpiredLocks() {
+      const locks = getLocks();
+      const now = Date.now();
+      let changed = false;
+      for (const key in locks) {
+        if (locks[key].expires < now) {
+          delete locks[key];
+          changed = true;
+        }
+      }
+      if (changed) saveLocks(locks);
+      return locks;
+    }
+
+    function makeSlotKey(court, date, start) {
+      return `${court}|${date}|${start}`;
+    }
+
+    // ========== CALENDAR ==========
+    function renderCalendar() {
+      const year = currentDate.getFullYear();
+      const month = currentDate.getMonth();
+      const label = currentDate.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+      document.getElementById('monthLabel').textContent = label;
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const today = new Date();
+      today.setHours(0,0,0,0);
+
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+
+      const dayNames = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+      dayNames.forEach(d => {
+        const el = document.createElement('div');
+        el.className = 'day-name';
+        el.textContent = d;
+        grid.appendChild(el);
+      });
+
+      for (let i = 0; i < firstDay; i++) {
+        const el = document.createElement('div');
+        el.className = 'day-cell empty';
+        grid.appendChild(el);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateObj = new Date(year, month, d);
+        const dateStr = formatDate(dateObj);
+        const el = document.createElement('div');
+        el.className = 'day-cell';
+        el.textContent = d;
+
+        if (dateObj < today) el.classList.add('past');
+        if (dateObj.getTime() === today.getTime()) el.classList.add('today');
+        if (selectedDate === dateStr) el.classList.add('selected');
+
+        // Check if any booking on this day for current court
+        const bookings = getBookings();
+        if (bookings.some(b => b.date === dateStr && b.court === currentCourt)) {
+          el.classList.add('has-booking');
+        }
+
+        el.onclick = () => {
+          if (dateObj < today) return;
+          selectedDate = dateStr;
+          selectedStart = null;
+          renderCalendar();
+          renderSlots();
+          document.getElementById('bookingForm').classList.add('hidden');
+        };
+        grid.appendChild(el);
+      }
+    }
+
+    function changeMonth(delta) {
+      currentDate.setMonth(currentDate.getMonth() + delta);
+      selectedDate = null;
+      selectedStart = null;
+      document.getElementById('slotsSection').classList.add('hidden');
+      document.getElementById('bookingForm').classList.add('hidden');
+      renderCalendar();
+    }
+
+    function formatDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDisplayDate(dateStr) {
+      const [y, m, d] = dateStr.split('-');
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    }
+
+    function hourLabel(h) {
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      const hr = h % 12 || 12;
+      return `${hr}:00 ${ampm}`;
+    }
+
+    // ========== SLOTS ==========
+    function renderSlots() {
+      if (!selectedDate) {
+        document.getElementById('slotsSection').classList.add('hidden');
+        return;
+      }
+      document.getElementById('slotsSection').classList.remove('hidden');
+      document.getElementById('slotsTitle').textContent = `Court ${currentCourt} • ${formatDisplayDate(selectedDate)} • Select start time`;
+
+      const locks = cleanExpiredLocks();
+      const bookings = getBookings();
+      const grid = document.getElementById('slotsGrid');
+      grid.innerHTML = '';
+
+      const now = new Date();
+      const isToday = selectedDate === formatDate(now);
+
+      HOURS.forEach(h => {
+        const el = document.createElement('div');
+        el.className = 'slot';
+        el.textContent = hourLabel(h);
+
+        // Past hours today
+        if (isToday && h <= now.getHours()) {
+          el.classList.add('booked');
+          el.textContent += ' • past';
+          grid.appendChild(el);
+          return;
+        }
+
+        // Check if any booking overlaps this start hour for this court/date
+        const key = makeSlotKey(currentCourt, selectedDate, h);
+        const isBooked = bookings.some(b => {
+          if (b.court !== currentCourt || b.date !== selectedDate) return false;
+          return h >= b.start && h < b.start + b.duration;
+        });
+        const isLocked = locks[key] && locks[key].expires > Date.now();
+
+        if (isBooked) {
+          el.classList.add('booked');
+          el.textContent += ' • taken';
+        } else if (isLocked) {
+          el.classList.add('locked');
+          el.textContent += ' • holding';
+        } else {
+          el.onclick = () => selectSlot(h);
+          if (selectedStart === h) el.classList.add('selected');
+        }
+        grid.appendChild(el);
+      });
+    }
+
+    function selectSlot(h) {
+      selectedStart = h;
+      renderSlots();
+      showBookingForm();
+    }
+
+    function selectCourt(court) {
+      currentCourt = court;
+      document.querySelectorAll('.court-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.court === court);
+      });
+      selectedStart = null;
+      document.getElementById('bookingForm').classList.add('hidden');
+      renderCalendar();
+      if (selectedDate) renderSlots();
+    }
+
+    // ========== FORM ==========
+    function showBookingForm() {
+      const form = document.getElementById('bookingForm');
+      form.classList.remove('hidden');
+      document.getElementById('formError').classList.remove('show');
+      document.getElementById('selectedInfo').value = `${hourLabel(selectedStart)}`;
+      updatePrice();
+      form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function updatePrice() {
+      const dur = parseInt(document.getElementById('duration').value, 10);
+      const total = dur * PRICE_PER_HOUR;
+      document.getElementById('priceAmount').textContent = `₱${total.toLocaleString()}`;
+    }
+
+    function validateForm() {
+      const name = document.getElementById('fullName').value.trim();
+      const fb = document.getElementById('fbAccount').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const dur = parseInt(document.getElementById('duration').value, 10);
+
+      if (!name || !fb || !phone) {
+        showFormError('Please fill in all required fields.');
+        return null;
+      }
+      if (phone.replace(/\D/g, '').length < 10) {
+        showFormError('Please enter a valid phone number.');
+        return null;
+      }
+
+      // Check if requested duration fits and is free
+      const end = selectedStart + dur;
+      if (end > 22) {
+        showFormError('Booking would go past 10:00 PM. Choose fewer hours or earlier start.');
+        return null;
+      }
+
+      // Re-check availability for the whole range
+      const bookings = getBookings();
+      const locks = cleanExpiredLocks();
+      for (let h = selectedStart; h < end; h++) {
+        const key = makeSlotKey(currentCourt, selectedDate, h);
+        const booked = bookings.some(b => b.court === currentCourt && b.date === selectedDate && h >= b.start && h < b.start + b.duration);
+        const locked = locks[key] && locks[key].expires > Date.now();
+        if (booked || locked) {
+          showFormError('Unavailable. Try another date or time.');
+          return null;
+        }
+      }
+
+      return { name, fb, phone, duration: dur, court: currentCourt, date: selectedDate, start: selectedStart };
+    }
+
+    function showFormError(msg) {
+      const el = document.getElementById('formError');
+      el.textContent = msg;
+      el.classList.add('show');
+    }
+
+    // ========== PAYMENT FLOW ==========
+    function proceedToPayment() {
+      const data = validateForm();
+      if (!data) return;
+
+      // Create temporary locks for all hours in the booking
+      const locks = cleanExpiredLocks();
+      const expires = Date.now() + LOCK_MINUTES * 60 * 1000;
+      const keys = [];
+      for (let h = data.start; h < data.start + data.duration; h++) {
+        const key = makeSlotKey(data.court, data.date, h);
+        // Double-check no one just locked it
+        if (locks[key] && locks[key].expires > Date.now()) {
+          showFormError('Somebody just got the reservation. Try another slot.');
+          renderSlots();
+          return;
+        }
+        locks[key] = { expires, id: Date.now() + Math.random() };
+        keys.push(key);
+      }
+      saveLocks(locks);
+
+      pendingBooking = { ...data, lockKeys: keys, lockExpires: expires };
+      lockKey = keys[0];
+
+      // Switch views
+      document.getElementById('homeView').classList.add('hidden');
+      document.getElementById('paymentView').classList.add('active');
+
+      // Fill payment info
+      const total = data.duration * PRICE_PER_HOUR;
+      document.getElementById('payAmount').textContent = `₱${total.toLocaleString()}`;
+      document.getElementById('payDetails').textContent =
+        `Court ${data.court} • ${formatDisplayDate(data.date)} • ${hourLabel(data.start)} – ${hourLabel(data.start + data.duration)}`;
+
+      startTimer(expires);
+    }
+
+    function startTimer(expiresAt) {
+      clearInterval(timerInterval);
+      const box = document.getElementById('timerBox');
+      const display = document.getElementById('timerDisplay');
+
+      function tick() {
+        const left = Math.max(0, Math.floor((expiresAt - Date.now()) / 1000));
+        const m = Math.floor(left / 60);
+        const s = left % 60;
+        display.textContent = `${m}:${String(s).padStart(2, '0')}`;
+
+        if (left <= 60) box.classList.add('urgent');
+        else box.classList.remove('urgent');
+
+        if (left <= 0) {
+          clearInterval(timerInterval);
+          timeoutPayment();
+        }
+      }
+      tick();
+      timerInterval = setInterval(tick, 250);
+    }
+
+    function timeoutPayment() {
+      releaseLocks();
+      pendingBooking = null;
+      document.getElementById('paymentView').classList.remove('active');
+      showResult('Timed out', 'Timed out. Go back to homepage');
+    }
+
+    function releaseLocks() {
+      if (!pendingBooking) return;
+      const locks = getLocks();
+      pendingBooking.lockKeys.forEach(k => delete locks[k]);
+      saveLocks(locks);
+    }
+
+    function cancelPayment() {
+      clearInterval(timerInterval);
+      releaseLocks();
+      pendingBooking = null;
+      document.getElementById('paymentView').classList.remove('active');
+      document.getElementById('homeView').classList.remove('hidden');
+      renderSlots();
+    }
+
+    function completePayment() {
+      if (!pendingBooking) return;
+
+      // Final race check: is our lock still valid and are we still the holder?
+      const locks = cleanExpiredLocks();
+      const stillMine = pendingBooking.lockKeys.every(k => locks[k] && locks[k].expires > Date.now());
+
+      if (!stillMine) {
+        clearInterval(timerInterval);
+        pendingBooking = null;
+        document.getElementById('paymentView').classList.remove('active');
+        showResult('Taken', 'Somebody just got the reservation. Try another slot.');
+        return;
+      }
+
+      // Convert locks to permanent booking
+      const bookings = getBookings();
+      bookings.push({
+        court: pendingBooking.court,
+        date: pendingBooking.date,
+        start: pendingBooking.start,
+        duration: pendingBooking.duration,
+        name: pendingBooking.name,
+        fb: pendingBooking.fb,
+        phone: pendingBooking.phone,
+        paidAt: Date.now()
+      });
+      saveBookings(bookings);
+
+      // Remove locks
+      pendingBooking.lockKeys.forEach(k => delete locks[k]);
+      saveLocks(locks);
+
+      clearInterval(timerInterval);
+      pendingBooking = null;
+
+      document.getElementById('paymentView').classList.remove('active');
+      showResult('Reservation Confirmed', 'We got your reservation. Please check your FB account for confirmation.');
+    }
+
+    // ========== OVERVIEW ==========
+    function showOverview() {
+      const content = document.getElementById('overviewContent');
+      content.innerHTML = '';
+      const bookings = getBookings();
+      const locks = cleanExpiredLocks();
+      const today = new Date();
+      today.setHours(0,0,0,0);
+
+      let hasAny = false;
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(today);
+        d.setDate(d.getDate() + i);
+        const dateStr = formatDate(d);
+        const label = i === 0 ? 'Today' : formatDisplayDate(dateStr);
+
+        ['A','B','C'].forEach(court => {
+          const dayBookings = bookings.filter(b => b.date === dateStr && b.court === court);
+          const dayLocks = Object.keys(locks).filter(k => k.startsWith(`${court}|${dateStr}|`));
+
+          const item = document.createElement('div');
+          item.className = 'overview-item';
+
+          let statusText = 'Fully available';
+          let statusClass = 'available';
+          if (dayBookings.length > 0 || dayLocks.length > 0) {
+            const bookedHours = dayBookings.reduce((s, b) => s + b.duration, 0);
+            statusText = `${bookedHours}h booked` + (dayLocks.length ? ` + ${dayLocks.length} holding` : '');
+            statusClass = dayBookings.length ? 'booked' : 'locked';
+          }
+
+          item.innerHTML = `
+            <div>
+              <span class="court-badge">${court}</span>
+              <span style="margin-left:0.5rem;">${label}</span>
+            </div>
+            <span class="status ${statusClass}">${statusText}</span>
+          `;
+          content.appendChild(item);
+          hasAny = true;
+        });
+      }
+      if (!hasAny) {
+        content.innerHTML = '<p style="color:var(--muted); text-align:center;">No data yet.</p>';
+      }
+      document.getElementById('overviewOverlay').classList.add('show');
+    }
+
+    function closeOverview() {
+      document.getElementById('overviewOverlay').classList.remove('show');
+    }
+
+    // ========== RESULT ==========
+    function showResult(title, message) {
+      document.getElementById('resultTitle').textContent = title;
+      document.getElementById('resultMessage').textContent = message;
+      document.getElementById('resultOverlay').classList.add('show');
+    }
+
+    function closeResult() {
+      document.getElementById('resultOverlay').classList.remove('show');
+      document.getElementById('homeView').classList.remove('hidden');
+      // Reset selection
+      selectedStart = null;
+      document.getElementById('bookingForm').classList.add('hidden');
+      renderCalendar();
+      if (selectedDate) renderSlots();
+      // Clear form
+      document.getElementById('fullName').value = '';
+      document.getElementById('fbAccount').value = '';
+      document.getElementById('phone').value = '';
+      document.getElementById('duration').value = '1';
+    }
+
+    // ========== INIT ==========
+    renderCalendar();
+
+    // Clean locks on load
+    cleanExpiredLocks();
+
+    // Optional: listen for storage events so multiple tabs see updates
+    window.addEventListener('storage', () => {
+      cleanExpiredLocks();
+      renderSlots();
+    });
+  </script>
+</body>
+</html>
