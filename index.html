@@ -1,1267 +1,451 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PICKLEBALL – Court Booking</title>
-  <style>
-    :root {
-      --green: #1a7a3a;
-      --green-dark: #0f4d24;
-      --green-light: #2d9e52;
-      --yellow: #f5d76e;
-      --yellow-bright: #ffe566;
-      --court: #2e8b57;
-      --bg: #0b1f12;
-      --card: #132a1a;
-      --text: #f0f7f2;
-      --muted: #a8c4b0;
-      --danger: #e74c3c;
-      --success: #27ae60;
-      --radius: 14px;
-      --shadow: 0 8px 32px rgba(0,0,0,0.35);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      min-height: 100dvh;
-      overflow-x: hidden;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .hero {
-      position: relative;
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(160deg, #0b1f12 0%, #1a3d28 40%, #0f4d24 100%);
-      overflow: hidden;
-      text-align: center;
-      padding: 2rem 1rem;
-    }
-
-    .hero::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(circle at 20% 30%, rgba(245,215,110,0.12) 0%, transparent 40%),
-        radial-gradient(circle at 80% 70%, rgba(46,139,87,0.25) 0%, transparent 45%);
-      pointer-events: none;
-    }
-
-    .ball {
-      position: absolute;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #ffe566, #f5d76e 40%, #d4a84b);
-      box-shadow: inset -4px -4px 10px rgba(0,0,0,0.25), 0 0 20px rgba(245,215,110,0.3);
-      opacity: 0.85;
-      z-index: 0;
-    }
-    .ball::after {
-      content: "";
-      position: absolute;
-      inset: 18%;
-      border: 2px solid rgba(0,0,0,0.15);
-      border-radius: 50%;
-    }
-    .ball-1 { width: 90px; height: 90px; top: 12%; left: 8%; animation: float 7s ease-in-out infinite; }
-    .ball-2 { width: 60px; height: 60px; top: 65%; right: 10%; animation: float 9s ease-in-out infinite 1s; }
-    .ball-3 { width: 45px; height: 45px; bottom: 18%; left: 18%; animation: float 6s ease-in-out infinite 0.5s; }
-    .ball-4 { width: 70px; height: 70px; top: 25%; right: 15%; animation: float 8s ease-in-out infinite 1.5s; opacity: 0.6; }
-
-    @keyframes float {
-      0%, 100% { transform: translateY(0) rotate(0deg); }
-      50% { transform: translateY(-18px) rotate(12deg); }
-    }
-
-    .hero-content { position: relative; z-index: 2; }
-
-    .hero h1 {
-      font-size: clamp(3.2rem, 14vw, 7rem);
-      font-weight: 900;
-      letter-spacing: -0.03em;
-      line-height: 0.9;
-      background: linear-gradient(180deg, #fff 0%, var(--yellow-bright) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      text-shadow: 0 4px 30px rgba(245,215,110,0.3);
-      margin-bottom: 0.4rem;
-    }
-
-    .hero .tagline {
-      font-size: clamp(0.95rem, 3vw, 1.25rem);
-      color: var(--muted);
-      margin-bottom: 2.2rem;
-      font-weight: 500;
-    }
-
-    .scroll-hint {
-      position: absolute;
-      bottom: 1.8rem;
-      left: 50%;
-      transform: translateX(-50%);
-      color: var(--muted);
-      font-size: 0.8rem;
-      opacity: 0.7;
-      animation: bounce 2s infinite;
-    }
-    @keyframes bounce {
-      0%, 100% { transform: translateX(-50%) translateY(0); }
-      50% { transform: translateX(-50%) translateY(6px); }
-    }
-
-    .section {
-      padding: 1.5rem 1rem 2.5rem;
-      max-width: 720px;
-      margin: 0 auto;
-    }
-
-    .section-title {
-      font-size: 1.35rem;
-      font-weight: 700;
-      margin-bottom: 1rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .court-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.6rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .court-tab {
-      background: var(--card);
-      border: 2px solid transparent;
-      border-radius: var(--radius);
-      padding: 1.1rem 0.5rem;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      position: relative;
-      overflow: hidden;
-    }
-    .court-tab:hover, .court-tab:focus {
-      border-color: var(--yellow);
-      transform: translateY(-3px);
-      box-shadow: 0 6px 20px rgba(245,215,110,0.2);
-    }
-    .court-tab.active {
-      background: linear-gradient(145deg, var(--green), var(--green-dark));
-      border-color: var(--yellow);
-      box-shadow: 0 0 0 2px var(--yellow);
-    }
-    .court-tab .letter {
-      font-size: 2rem;
-      font-weight: 900;
-      color: var(--yellow-bright);
-      display: block;
-      line-height: 1;
-    }
-    .court-tab .label {
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 0.25rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-    .court-tab.active .label { color: #d4f0dc; }
-
-    .btn-general {
-      width: 100%;
-      background: transparent;
-      border: 1.5px dashed var(--muted);
-      color: var(--muted);
-      padding: 0.85rem;
-      border-radius: var(--radius);
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      margin-bottom: 1.5rem;
-      transition: all 0.2s;
-    }
-    .btn-general:hover {
-      border-color: var(--yellow);
-      color: var(--yellow);
-      background: rgba(245,215,110,0.08);
-    }
-
-    .calendar-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 1rem;
-    }
-    .calendar-header h3 {
-      font-size: 1.15rem;
-      font-weight: 700;
-    }
-    .nav-btn {
-      background: var(--card);
-      border: none;
-      color: var(--text);
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      font-size: 1.2rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.2s;
-    }
-    .nav-btn:hover { background: var(--green); }
-
-    .calendar-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
-      margin-bottom: 1.5rem;
-    }
-    .day-name {
-      text-align: center;
-      font-size: 0.7rem;
-      color: var(--muted);
-      padding: 0.4rem 0;
-      font-weight: 600;
-      text-transform: uppercase;
-    }
-    .day-cell {
-      aspect-ratio: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      background: var(--card);
-      transition: all 0.15s;
-      border: 2px solid transparent;
-      position: relative;
-    }
-    .day-cell:hover:not(.empty):not(.past) {
-      border-color: var(--yellow);
-      background: rgba(245,215,110,0.15);
-    }
-    .day-cell.selected {
-      background: var(--green);
-      border-color: var(--yellow);
-      color: #fff;
-    }
-    .day-cell.today { box-shadow: inset 0 0 0 2px var(--yellow); }
-    .day-cell.past, .day-cell.empty {
-      opacity: 0.3;
-      cursor: default;
-      pointer-events: none;
-    }
-    .day-cell.has-booking::after {
-      content: "";
-      position: absolute;
-      bottom: 4px;
-      width: 5px;
-      height: 5px;
-      background: var(--yellow);
-      border-radius: 50%;
-    }
-
-    .slots-title {
-      font-size: 1rem;
-      font-weight: 600;
-      margin-bottom: 0.75rem;
-      color: var(--muted);
-    }
-    .slots-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-      gap: 0.5rem;
-      margin-bottom: 1.5rem;
-    }
-    .slot {
-      background: var(--card);
-      border: 2px solid transparent;
-      border-radius: 10px;
-      padding: 0.7rem 0.4rem;
-      text-align: center;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .slot:hover:not(.booked):not(.locked) {
-      border-color: var(--yellow);
-      background: rgba(245,215,110,0.12);
-    }
-    .slot.selected {
-      background: var(--green);
-      border-color: var(--yellow);
-    }
-    .slot.booked {
-      background: #2a1a1a;
-      color: #e74c3c;
-      opacity: 0.7;
-      cursor: not-allowed;
-      text-decoration: line-through;
-    }
-    .slot.locked {
-      background: #2a2a1a;
-      color: #f39c12;
-      opacity: 0.8;
-      cursor: not-allowed;
-    }
-
-    .form-card {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 1.4rem;
-      box-shadow: var(--shadow);
-      margin-top: 1rem;
-    }
-    .form-group {
-      margin-bottom: 1.1rem;
-    }
-    .form-group label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 0.35rem;
-    }
-    .form-group input, .form-group select {
-      width: 100%;
-      padding: 0.85rem 1rem;
-      border-radius: 10px;
-      border: 2px solid #2a3f30;
-      background: #0f1f15;
-      color: var(--text);
-      font-size: 1rem;
-      transition: border-color 0.2s;
-      -webkit-appearance: none;
-    }
-    .form-group input:focus, .form-group select:focus {
-      outline: none;
-      border-color: var(--yellow);
-    }
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.75rem;
-    }
-    .price-tag {
-      background: rgba(245,215,110,0.12);
-      border: 1px solid rgba(245,215,110,0.3);
-      border-radius: 10px;
-      padding: 0.9rem;
-      text-align: center;
-      margin: 1rem 0;
-    }
-    .price-tag .amount {
-      font-size: 1.6rem;
-      font-weight: 800;
-      color: var(--yellow-bright);
-    }
-    .price-tag .note {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .btn {
-      display: block;
-      width: 100%;
-      padding: 1rem;
-      border: none;
-      border-radius: 12px;
-      font-size: 1.05rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s;
-      text-align: center;
-    }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--yellow-bright), #e8c547);
-      color: #1a2e1a;
-      box-shadow: 0 4px 18px rgba(245,215,110,0.35);
-    }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(245,215,110,0.45); }
-    .btn-primary:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-      transform: none;
-    }
-    .btn-secondary {
-      background: transparent;
-      border: 2px solid var(--muted);
-      color: var(--muted);
-      margin-top: 0.6rem;
-    }
-    .btn-secondary:hover { border-color: var(--text); color: var(--text); }
-
-    .msg {
-      padding: 0.9rem 1rem;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      margin-bottom: 1rem;
-      display: none;
-    }
-    .msg.error {
-      background: rgba(231,76,60,0.15);
-      border: 1px solid var(--danger);
-      color: #ff8a7a;
-    }
-    .msg.success {
-      background: rgba(39,174,96,0.15);
-      border: 1px solid var(--success);
-      color: #7ddea0;
-    }
-    .msg.show { display: block; }
-
-    .payment-page {
-      display: none;
-      min-height: 100dvh;
-      padding: 1.5rem 1rem;
-      max-width: 420px;
-      margin: 0 auto;
-      flex-direction: column;
-      align-items: center;
-    }
-    .payment-page.active { display: flex; }
-
-    .timer-box {
-      background: var(--card);
-      border-radius: 50%;
-      width: 110px;
-      height: 110px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 1.5rem;
-      border: 4px solid var(--yellow);
-      box-shadow: 0 0 25px rgba(245,215,110,0.25);
-    }
-    .timer-box .time {
-      font-size: 1.8rem;
-      font-weight: 800;
-      color: var(--yellow-bright);
-      line-height: 1;
-    }
-    .timer-box .label {
-      font-size: 0.65rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-    .timer-box.urgent {
-      border-color: var(--danger);
-      animation: pulse 1s infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { box-shadow: 0 0 15px rgba(231,76,60,0.3); }
-      50% { box-shadow: 0 0 30px rgba(231,76,60,0.6); }
-    }
-
-    .qr-box {
-      background: #fff;
-      padding: 1.2rem;
-      border-radius: 16px;
-      margin-bottom: 1.2rem;
-      box-shadow: var(--shadow);
-    }
-    .qr-placeholder {
-      width: 200px;
-      height: 200px;
-      background: #f8f8f8;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      border: 8px solid #111;
-    }
-    .qr-placeholder .qr-pattern {
-      width: 160px;
-      height: 160px;
-      background:
-        repeating-linear-gradient(0deg, #111 0 4px, transparent 4px 8px),
-        repeating-linear-gradient(90deg, #111 0 4px, transparent 4px 8px);
-      opacity: 0.9;
-    }
-    .qr-placeholder .center-logo {
-      position: absolute;
-      width: 42px;
-      height: 42px;
-      background: var(--green);
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      color: var(--yellow);
-      font-size: 1.1rem;
-      border: 3px solid #fff;
-    }
-
-    .payment-info {
-      text-align: center;
-      margin-bottom: 1.5rem;
-      width: 100%;
-    }
-    .payment-info h2 {
-      font-size: 1.3rem;
-      margin-bottom: 0.4rem;
-    }
-    .payment-info .amount {
-      font-size: 2rem;
-      font-weight: 800;
-      color: var(--yellow-bright);
-    }
-    .payment-info .details {
-      font-size: 0.9rem;
-      color: var(--muted);
-      margin-top: 0.5rem;
-    }
-
-    .overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.75);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      padding: 1.5rem;
-    }
-    .overlay.show { display: flex; }
-    .overlay-card {
-      background: var(--card);
-      border-radius: 18px;
-      padding: 2rem 1.5rem;
-      max-width: 340px;
-      width: 100%;
-      text-align: center;
-      box-shadow: var(--shadow);
-    }
-    .overlay-card h3 {
-      font-size: 1.25rem;
-      margin-bottom: 0.75rem;
-    }
-    .overlay-card p {
-      color: var(--muted);
-      margin-bottom: 1.5rem;
-      font-size: 0.95rem;
-    }
-
-    .overview-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-    }
-    .overview-item {
-      background: var(--card);
-      border-radius: 12px;
-      padding: 0.9rem 1rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.9rem;
-    }
-    .overview-item .court-badge {
-      background: var(--green);
-      color: var(--yellow);
-      font-weight: 800;
-      padding: 0.2rem 0.55rem;
-      border-radius: 6px;
-      font-size: 0.8rem;
-    }
-    .overview-item .status {
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-    .status.available { color: var(--success); }
-    .status.booked { color: var(--danger); }
-    .status.locked { color: #f39c12; }
-
-    .hidden { display: none !important; }
-
-    .footer-note {
-      text-align: center;
-      font-size: 0.75rem;
-      color: var(--muted);
-      padding: 1.5rem 1rem 2rem;
-      opacity: 0.7;
-    }
-
-    .loading-bar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      height: 3px;
-      background: var(--yellow);
-      width: 0%;
-      z-index: 9999;
-      transition: width 0.3s;
-    }
-
-    @media (max-width: 400px) {
-      .form-row { grid-template-columns: 1fr; }
-      .slots-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>PICKLEBALL – Court Booking</title>
+<style>
+:root{--a:#78D5CE;--a2:#4FAFA8;--ad:#367F7A;--bg:#F7FAF9;--t:#263B3D;--m:#6D8585;--bd:#E1ECE9;--soft:#EAF8F6;--red:#C65C58;--sh:0 8px 28px rgba(38,59,61,.09)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+button,input{font-family:inherit}button{cursor:pointer}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--t);min-height:100dvh;padding-bottom:calc(100px + env(safe-area-inset-bottom));overflow-x:hidden}
+.hide{display:none!important}
+.hero{position:relative;overflow:hidden;min-height:36dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem 1rem 1.4rem;background:linear-gradient(145deg,#F7FAF9,#E7F2F0 58%,#D7EFEB)}
+.ball{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 35%,#B8F0EA,#78D5CE 55%,#4FAFA8);opacity:.45;animation:float 7s ease-in-out infinite}
+.b1{width:70px;height:70px;top:10%;left:6%}.b2{width:44px;height:44px;bottom:12%;right:8%;animation-delay:1s}.b3{width:28px;height:28px;top:18%;right:24%;animation-delay:.5s}
+@keyframes float{50%{transform:translateY(-14px) rotate(12deg)}}
+h1{position:relative;font-size:clamp(2.8rem,13vw,4.6rem);font-weight:900;letter-spacing:-.03em;line-height:.95;color:#263B3D}
+.tag{position:relative;color:#617A7A;margin:.5rem 0 1.2rem;font-weight:500}
+.btn{display:block;width:100%;padding:1rem;border:0;border-radius:12px;font-size:1.02rem;font-weight:700;background:linear-gradient(135deg,#8DE0D8,#78D5CE);color:#183B3B;box-shadow:0 4px 16px rgba(120,213,206,.35);transition:transform .12s}
+.btn:active{transform:scale(.96)}.btn:disabled{opacity:.5}
+.hero .btn{position:relative;width:auto;padding:.9rem 2rem}
+.btn2{background:none;border:2px solid #A9BFBB;color:#617A7A;box-shadow:none;margin-top:.6rem}
+.wrap{max-width:560px;margin:0 auto;padding:1.2rem 1rem}
+.st{font-size:1.1rem;font-weight:700;margin:1.2rem 0 .6rem}
+.courts{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.court{background:#fff;border:2px solid var(--bd);border-radius:14px;padding:.8rem .3rem;color:var(--t);transition:transform .12s,border-color .2s}
+.court:active{transform:scale(.96)}
+.court b{display:block;font-size:1.8rem;font-weight:900;color:var(--ad);line-height:1}
+.court small{display:block;font-size:.66rem;color:var(--m);margin-top:.3rem;line-height:1.3}
+.court.on{background:#E7F2F0;border-color:var(--a);box-shadow:0 0 0 2px rgba(120,213,206,.25)}
+.qrow{display:flex;gap:.45rem;overflow-x:auto;padding:.2rem 0 .6rem;scrollbar-width:none}
+.chip{position:relative;flex:none;min-height:44px;padding:0 1rem;border-radius:12px;border:2px solid var(--bd);background:#fff;font-weight:700;font-size:.85rem;color:#344F50;display:flex;align-items:center;transition:transform .12s}
+.chip:active{transform:scale(.95)}.chip.on{background:var(--a);border-color:var(--a2)}.chip:disabled{opacity:.35}
+.chip.nx{background:#263B3D;color:#fff;border-color:#263B3D}
+.chip input{position:absolute;inset:0;opacity:0;width:100%}
+.strip{display:flex;gap:.45rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:.2rem 0 .5rem;scrollbar-width:none}
+.dc{flex:none;scroll-snap-align:center;width:56px;padding:.55rem 0;border-radius:14px;border:2px solid var(--bd);background:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;color:#344F50;transition:transform .12s}
+.dc:active{transform:scale(.94)}
+.dc small{font-size:.65rem;color:var(--m);font-weight:600}.dc b{font-size:1.15rem}
+.dc.sel{background:var(--a);border-color:var(--a2)}.dc.sel small{color:#183B3B}
+.dot{width:6px;height:6px;border-radius:50%;background:#dfe8e6}.dot.g{background:#4F9B83}.dot.y{background:#E0A93B}.dot.r{background:var(--red)}
+.legend{font-size:.7rem;color:var(--m)}
+.hint{font-weight:700;font-size:.9rem;margin:.2rem 0 .7rem;color:var(--ad);min-height:1.2em}
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:.8rem}
+.slot{position:relative;min-height:48px;border:2px solid var(--bd);background:#fff;border-radius:12px;font-weight:600;font-size:.88rem;color:#344F50;transition:transform .12s,background .15s,border-color .15s}
+.slot:active:not(:disabled){transform:scale(.94)}
+.slot.sel{background:#DDF2EF;border-color:var(--a2);color:var(--t)}
+.slot.b{background:#FBEFEE;color:#B65A55;border-color:#F2D9D7;text-decoration:line-through;cursor:not-allowed}
+.slot.p{opacity:.35}.slot.l{background:#F8F3E8;color:#9B7938;border-color:#EFE3C8}
+.slot.l::after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#E0A93B;animation:pulse 1s infinite}
+.slot.hot::before{content:"🔥";position:absolute;top:1px;right:4px;font-size:.65rem}
+@keyframes pulse{50%{opacity:.3}}
+.rise{animation:rise .35s both}@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.sk{border-color:transparent;background:linear-gradient(90deg,#eef4f2 25%,#f8fbfa 50%,#eef4f2 75%);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.row{display:flex;gap:.5rem;margin-bottom:.8rem}.row .chip{flex:1;justify-content:center}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.8rem 1rem calc(.8rem + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--bd);box-shadow:0 -8px 24px rgba(38,59,61,.1);transform:translateY(110%);transition:transform .4s cubic-bezier(.2,.9,.3,1.2)}
+.bar.show{transform:none}.bar b{display:block;font-size:.92rem}.bar small{color:var(--m)}.bar .btn{width:auto;padding:.85rem 1.2rem;white-space:nowrap}
+.sbg{position:fixed;inset:0;z-index:100;background:rgba(38,59,61,.4);opacity:0;pointer-events:none;transition:opacity .3s;display:flex;align-items:flex-end}
+.sbg.open{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:560px;margin:0 auto;max-height:90dvh;overflow-y:auto;background:#fff;border-radius:22px 22px 0 0;padding:.6rem 1.1rem calc(1.2rem + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+.open .sheet{transform:none}
+.grab{width:42px;height:5px;border-radius:9px;background:var(--bd);margin:0 auto .8rem}
+.sheet h3{margin-bottom:.5rem}
+.sum{background:var(--soft);border-radius:12px;padding:.8rem;font-size:.9rem;color:var(--ad);font-weight:600;margin:.6rem 0;line-height:1.5}
+.err{display:none;background:#FBEFEE;border:1px solid #E8B8B4;color:#A94742;border-radius:10px;padding:.7rem;font-size:.9rem;font-weight:600;margin-bottom:.8rem}.err.show{display:block}
+.fg{margin-bottom:.8rem}.fg label{display:block;font-size:.82rem;font-weight:600;color:#617A7A;margin-bottom:.3rem}
+.fg input{width:100%;padding:.85rem 1rem;border-radius:10px;border:2px solid #DCE8E5;background:#F7FAF9;color:var(--t);font-size:16px}
+.fg input:focus{outline:0;border-color:var(--a)}
+.tg{flex:1;min-height:46px;border-radius:12px;border:2px dashed #A9BFBB;background:#fff;font-weight:600;font-size:.8rem;color:#617A7A}
+.tg.on{border:2px solid var(--a2);background:#DDF2EF;color:var(--t)}
+.price{display:flex;justify-content:space-between;align-items:center;margin:.6rem 0 .9rem;font-weight:600}.price b{font-size:1.6rem;color:var(--ad)}
+.pay{display:flex;flex-direction:column;align-items:center;max-width:420px;margin:0 auto;padding:1.5rem 1rem;text-align:center}
+.ring{position:relative;width:120px;height:120px;display:grid;place-items:center}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:8}
+.rb{stroke:#DDF2EF}.rf{stroke:var(--a);stroke-linecap:round;stroke-dasharray:326.7;transition:stroke-dashoffset .25s linear,stroke .3s}
+.ring.urgent .rf{stroke:var(--red)}.ring.urgent{animation:pulse 1s infinite}
+.ring b{font-size:1.7rem;color:var(--ad)}.ring small{display:block;font-size:.65rem;color:var(--m)}
+.qr{background:#fff;padding:1rem;border-radius:16px;box-shadow:var(--sh);margin:1.2rem 0}
+.qrp{width:190px;height:190px;border:8px solid #111;background:repeating-linear-gradient(0deg,#111 0 4px,transparent 4px 8px),repeating-linear-gradient(90deg,#111 0 4px,transparent 4px 8px)}
+.pay .amt{font-size:2rem;font-weight:800;color:var(--ad)}.pay p{color:var(--m);font-size:.9rem;margin:.3rem 0 1.2rem}
+.ov{position:fixed;inset:0;z-index:1000;background:rgba(38,59,61,.4);display:none;align-items:center;justify-content:center;padding:1.5rem}.ov.show{display:flex}
+.card{background:#fff;border-radius:20px;padding:1.8rem 1.4rem;max-width:340px;width:100%;text-align:center;box-shadow:var(--sh);animation:pop .4s cubic-bezier(.2,1.2,.3,1)}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.card p{color:var(--m);margin:.4rem 0 1rem;font-size:.92rem}.emo{font-size:3rem}
+.ck{width:76px;height:76px;fill:none;stroke:var(--a2);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ck circle{stroke-dasharray:151;stroke-dashoffset:151;animation:dr .6s forwards}
+.ck path{stroke-dasharray:40;stroke-dashoffset:40;animation:dr .4s .5s forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.cf{position:fixed;top:40%;width:8px;height:12px;border-radius:2px;z-index:3000;pointer-events:none;animation:cf 1.5s ease-out forwards}
+@keyframes cf{to{transform:translate(var(--x),70dvh) rotate(var(--r));opacity:0}}
+.toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-90px);background:#263B3D;color:#fff;padding:.7rem 1.1rem;border-radius:99px;font-size:.85rem;z-index:2000;transition:transform .3s}.toast.show{transform:translate(-50%,0)}
+.foot{text-align:center;font-size:.75rem;color:var(--m);padding:1rem}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-  <div class="loading-bar" id="loadingBar"></div>
+<div id="home">
+  <section class="hero">
+    <div class="ball b1"></div><div class="ball b2"></div><div class="ball b3"></div>
+    <h1>PICKLEBALL</h1>
+    <p class="tag">Book your court • ₱350 / hour</p>
+    <button class="btn" onclick="scrollBook()">Book a Court</button>
+  </section>
 
-  <!-- HOME / BOOKING VIEW -->
-  <div id="homeView">
-    <section class="hero">
-      <div class="ball ball-1"></div>
-      <div class="ball ball-2"></div>
-      <div class="ball ball-3"></div>
-      <div class="ball ball-4"></div>
-      <div class="hero-content">
-        <h1>PICKLEBALL</h1>
-        <p class="tagline">Book your court • ₱350 / hour</p>
-      </div>
-      <div class="scroll-hint">↓ Scroll to book</div>
-    </section>
+  <div class="wrap" id="book">
+    <h2 class="st" style="margin-top:0">Choose court</h2>
+    <div class="courts" id="courts"></div>
 
-    <div class="section">
-      <h2 class="section-title">Choose Court</h2>
-      <div class="court-tabs">
-        <button class="court-tab active" data-court="A" onclick="selectCourt('A')">
-          <span class="letter">A</span>
-          <span class="label">Court A</span>
-        </button>
-        <button class="court-tab" data-court="B" onclick="selectCourt('B')">
-          <span class="letter">B</span>
-          <span class="label">Court B</span>
-        </button>
-        <button class="court-tab" data-court="C" onclick="selectCourt('C')">
-          <span class="letter">C</span>
-          <span class="label">Court C</span>
-        </button>
-      </div>
-
-      <button class="btn-general" onclick="showOverview()">
-        📅 View All Courts &amp; Availabilities
-      </button>
-
-      <div class="calendar-header">
-        <button class="nav-btn" onclick="changeMonth(-1)">‹</button>
-        <h3 id="monthLabel">December 2026</h3>
-        <button class="nav-btn" onclick="changeMonth(1)">›</button>
-      </div>
-      <div class="calendar-grid" id="calendarGrid"></div>
-
-      <div id="slotsSection" class="hidden">
-        <div class="slots-title" id="slotsTitle">Select time (1 hour min)</div>
-        <div class="slots-grid" id="slotsGrid"></div>
-      </div>
-
-      <div id="bookingForm" class="form-card hidden">
-        <div id="formError" class="msg error"></div>
-        <div class="form-group">
-          <label>Full Name *</label>
-          <input type="text" id="fullName" placeholder="Juan Dela Cruz" autocomplete="name" required />
-        </div>
-        <div class="form-group">
-          <label>Facebook Account *</label>
-          <input type="text" id="fbAccount" placeholder="facebook.com/yourname or @username" required />
-        </div>
-        <div class="form-group">
-          <label>Phone Number *</label>
-          <input type="tel" id="phone" placeholder="09XX XXX XXXX" autocomplete="tel" required />
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>Hours</label>
-            <select id="duration" onchange="updatePrice()">
-              <option value="1">1 hour</option>
-              <option value="2">2 hours</option>
-              <option value="3">3 hours</option>
-              <option value="4">4 hours</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Selected</label>
-            <input type="text" id="selectedInfo" readonly style="background:#1a2e1a; color:var(--yellow);" />
-          </div>
-        </div>
-        <div class="price-tag">
-          <div class="amount" id="priceAmount">₱350</div>
-          <div class="note">Rental fee • ₱350 per hour</div>
-        </div>
-        <button class="btn btn-primary" id="btnProceed" onclick="proceedToPayment()">Proceed to Payment</button>
-      </div>
+    <h2 class="st">Pick a day</h2>
+    <div class="qrow">
+      <button class="chip nx" onclick="nextAvail()">⚡ Next available</button>
+      <button class="chip" onclick="quick('today')">Today</button>
+      <button class="chip" onclick="quick('tom')">Tomorrow</button>
+      <button class="chip" onclick="quick('wknd')">Weekend</button>
+      <label class="chip">📅 More<input type="date" id="dp" /></label>
     </div>
+    <div class="strip" id="strip"></div>
+    <div class="legend">● open &nbsp;<span style="color:#E0A93B">●</span> filling up &nbsp;<span style="color:var(--red)">●</span> full</div>
 
-    <div class="footer-note">
-      Operation hours: 5:00 AM – 10:00 PM • Courts A, B &amp; C
+    <div id="slots" class="hide">
+      <h2 class="st" id="slotsTitle"></h2>
+      <div class="hint" id="hint"></div>
+      <div class="row hide" id="durRow"></div>
+      <div class="sg" id="sg"></div>
     </div>
   </div>
+  <div class="foot">Open 5:00 AM – 10:00 PM • Courts 1, 2 &amp; 3</div>
 
-  <!-- PAYMENT VIEW -->
-  <div id="paymentView" class="payment-page">
-    <div class="timer-box" id="timerBox">
-      <div class="time" id="timerDisplay">5:00</div>
-      <div class="label">Time left</div>
-    </div>
-
-    <div class="qr-box">
-      <div class="qr-placeholder">
-        <div class="qr-pattern"></div>
-        <div class="center-logo">PB</div>
-      </div>
-    </div>
-
-    <div class="payment-info">
-      <h2>Scan to Pay</h2>
-      <div class="amount" id="payAmount">₱350</div>
-      <div class="details" id="payDetails">Court A • Dec 15 • 8:00 AM – 9:00 AM</div>
-    </div>
-
-    <button class="btn btn-primary" onclick="completePayment()">Payment Completed</button>
-    <button class="btn btn-secondary" onclick="cancelPayment()">Cancel &amp; Go Back</button>
+  <div class="bar" id="bar">
+    <div><b id="barInfo"></b><small id="barTime"></small></div>
+    <button class="btn" onclick="openSheet()"><span id="barPrice"></span> · Continue →</button>
   </div>
+</div>
 
-  <!-- OVERVIEW MODAL -->
-  <div id="overviewOverlay" class="overlay">
-    <div class="overlay-card" style="max-width: 380px; max-height: 80vh; overflow-y: auto;">
-      <h3>All Courts Availability</h3>
-      <p style="font-size:0.85rem; margin-bottom:1rem;">Today &amp; upcoming (next 7 days)</p>
-      <div id="overviewContent" class="overview-list"></div>
-      <button class="btn btn-primary" style="margin-top:1.2rem;" onclick="closeOverview()">Close</button>
-    </div>
+<div class="sbg" id="sbg" onclick="closeSheet()">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="grab"></div>
+    <h3>Your details</h3>
+    <div class="sum" id="sumLine"></div>
+    <div class="err" id="formError"></div>
+    <div class="fg"><label>Full name</label><input id="fullName" placeholder="Juan Dela Cruz" autocomplete="name" /></div>
+    <div class="fg"><label>Facebook account</label><input id="fbAccount" placeholder="facebook.com/yourname or @username" /></div>
+    <div class="fg"><label>Phone number</label><input id="phone" type="tel" inputmode="tel" placeholder="09XX XXX XXXX" autocomplete="tel" /></div>
+    <div class="row" id="adds"></div>
+    <div class="price"><span>Total</span><b id="priceAmount"></b></div>
+    <button class="btn" id="btnPay" onclick="proceedToPayment()">Proceed to Payment</button>
   </div>
+</div>
 
-  <!-- RESULT OVERLAY -->
-  <div id="resultOverlay" class="overlay">
-    <div class="overlay-card">
-      <h3 id="resultTitle">Success</h3>
-      <p id="resultMessage"></p>
-      <button class="btn btn-primary" onclick="closeResult()">Back to Homepage</button>
-    </div>
+<div class="pay hide" id="payView">
+  <div class="ring" id="ring">
+    <svg viewBox="0 0 120 120"><circle class="rb" cx="60" cy="60" r="52"/><circle class="rf" id="rf" cx="60" cy="60" r="52"/></svg>
+    <div><b id="td">5:00</b><small>Time left</small></div>
   </div>
+  <div class="qr"><div class="qrp"></div></div><!-- replace with your real payment QR image -->
+  <h2>Scan to pay</h2>
+  <div class="amt" id="payAmount"></div>
+  <p id="payDetails"></p>
+  <button class="btn" onclick="completePayment()">Payment Completed</button>
+  <button class="btn btn2" onclick="cancelPayment()">Cancel &amp; Go Back</button>
+</div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import {
-      getFirestore, collection, doc, setDoc, addDoc, getDocs, deleteDoc,
-      onSnapshot, query, where, serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+<div class="ov" id="ov">
+  <div class="card">
+    <div id="ico"></div><h3 id="rt"></h3><p id="rm"></p>
+    <div class="sum hide" id="rs"></div>
+    <button class="btn" onclick="closeResult()">Back to Homepage</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyC1irCeoCkqHknXhcO8-G9ba7BS5-3V2EE",
-      authDomain: "pickleball-8254c.firebaseapp.com",
-      projectId: "pickleball-8254c",
-      storageBucket: "pickleball-8254c.firebasestorage.app",
-      messagingSenderId: "502353003597",
-      appId: "1:502353003597:web:7c42a5bb1626e949918804",
-      measurementId: "G-RZ39VCWB2E"
-    };
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getFirestore, collection, doc, addDoc, deleteDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
+const db = getFirestore(initializeApp({
+  apiKey: "AIzaSyC1irCeoCkqHknXhcO8-G9ba7BS5-3V2EE",
+  authDomain: "pickleball-8254c.firebaseapp.com",
+  projectId: "pickleball-8254c",
+  storageBucket: "pickleball-8254c.firebasestorage.app",
+  messagingSenderId: "502353003597",
+  appId: "1:502353003597:web:7c42a5bb1626e949918804",
+  measurementId: "G-RZ39VCWB2E"
+}));
 
-    // ========== STATE ==========
-    const HOURS = [5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21];
-    const PRICE_PER_HOUR = 350;
-    const LOCK_MINUTES = 5;
+const $ = id => document.getElementById(id);
+const HOURS = [5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21];
+const PRICE = 350, LOCK_MIN = 5;
+// ✏️ EDIT: court display names, descriptions and add-on prices
+// A, B and C remain as internal IDs so existing Firebase bookings stay compatible.
+const COURT_NAMES = { A: 'Court 1', B: 'Court 2', C: 'Court 3' };
+const COURTS = { A: 'Left Side', B: 'Center', C: 'Right Side' };
+const courtName = c => COURT_NAMES[c] || `Court ${c}`;
+const ADDONS = [{ id: 'paddle', name: '🏓 Paddle', price: 50 }, { id: 'balls', name: '🟡 Balls', price: 30 }];
 
-    let currentCourt = 'A';
-    let currentDate = new Date();
-    let selectedDate = null;
-    let selectedStart = null;
-    let pendingBooking = null;
-    let timerInterval = null;
-    let bookingsCache = [];
-    let locksCache = {};
+let court = 'A', date = null, start = null, dur = 1, stripStart = new Date();
+let adds = new Set(), pending = null, timer = null, bookings = [], locks = {}, ready = { b: 0, l: 0 };
 
-    // ========== FIREBASE DATA ==========
-    function startLoading() {
-      document.getElementById('loadingBar').style.width = '70%';
+const fmt = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const pretty = s => { const [y,m,d] = s.split('-'); return new Date(y, m-1, d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); };
+const hl = h => `${h % 12 || 12}:00 ${h >= 12 ? 'PM' : 'AM'}`;
+const peso = n => '₱' + n.toLocaleString();
+const buzz = () => navigator.vibrate && navigator.vibrate(10);
+const total = () => dur * PRICE + ADDONS.filter(a => adds.has(a.id)).reduce((s, a) => s + a.price, 0);
+const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); };
+
+// state: '' open, 'p' past, 'b' booked, 'l' holding
+function state(c, d, h) {
+  const n = new Date();
+  if (d === fmt(n) && h <= n.getHours()) return 'p';
+  if (bookings.some(b => b.court === c && b.date === d && b.status !== 'cancelled' && h >= b.start && h < b.start + b.duration)) return 'b';
+  const l = locks[`${c}_${d}_${h}`];
+  return l && l.expires > Date.now() ? 'l' : '';
+}
+const openCount = (c, d) => HOURS.filter(h => !state(c, d, h)).length;
+const fits = (s, d) => { if (s + d > 22) return false; for (let h = s; h < s + d; h++) if (state(court, date, h)) return false; return true; };
+
+onSnapshot(collection(db, 'bookings'), s => { bookings = s.docs.map(d => ({ id: d.id, ...d.data() })); ready.b = 1; refresh(); }, e => console.error(e));
+onSnapshot(collection(db, 'locks'), s => {
+  locks = {}; const now = Date.now();
+  s.forEach(d => { const x = d.data(); if (x.expires > now) locks[d.id] = x; else deleteDoc(doc(db, 'locks', d.id)).catch(() => {}); });
+  ready.l = 1; refresh();
+}, e => console.error(e));
+function refresh() { renderStrip(); renderSlots(false); renderDur(); }
+
+// ===== courts / dates =====
+$('courts').innerHTML = Object.entries(COURTS).map(([k, v]) =>
+  `<button class="court${k === 'A' ? ' on' : ''}" data-c="${k}" onclick="selectCourt('${k}')"><b>${courtName(k)}</b><small>${v}</small></button>`).join('');
+
+function selectCourt(c) {
+  court = c; start = null; buzz();
+  document.querySelectorAll('.court').forEach(t => t.classList.toggle('on', t.dataset.c === c));
+  renderStrip(); renderSlots(true); renderDur(); updateBar();
+}
+
+function renderStrip() {
+  const el = $('strip'), t = new Date(); t.setHours(0,0,0,0);
+  el.innerHTML = '';
+  for (let i = 0; i < 14; i++) {
+    const d = new Date(stripStart); d.setDate(d.getDate() + i);
+    if (d < t) continue;
+    const s = fmt(d), b = document.createElement('button');
+    let dot = '';
+    if (ready.b && ready.l) { const o = openCount(court, s); dot = o === 0 ? 'r' : o <= 4 ? 'y' : 'g'; }
+    b.className = 'dc' + (s === date ? ' sel' : '');
+    b.innerHTML = `<small>${s === fmt(new Date()) ? 'Today' : d.toLocaleDateString('en-US', { weekday: 'short' })}</small><b>${d.getDate()}</b><i class="dot ${dot}"></i>`;
+    b.onclick = () => pickDate(s);
+    el.appendChild(b);
+  }
+}
+
+function pickDate(s) {
+  date = s; start = null; buzz();
+  renderStrip(); renderSlots(true); renderDur(); updateBar();
+  const sel = document.querySelector('.dc.sel');
+  if (sel) sel.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+}
+
+function quick(k) {
+  const d = new Date(); d.setHours(0,0,0,0); stripStart = new Date(d);
+  if (k === 'tom') d.setDate(d.getDate() + 1);
+  if (k === 'wknd') { const w = d.getDay(); if (w !== 0 && w !== 6) d.setDate(d.getDate() + (6 - w)); }
+  pickDate(fmt(d));
+}
+$('dp').min = fmt(new Date());
+$('dp').onchange = e => { if (!e.target.value) return; const [y, m, d] = e.target.value.split('-'); stripStart = new Date(y, m-1, d); pickDate(e.target.value); };
+
+function nextAvail() {
+  if (!(ready.b && ready.l)) return;
+  const t = new Date(); t.setHours(0,0,0,0);
+  for (let i = 0; i < 14; i++) {
+    const d = new Date(t); d.setDate(d.getDate() + i);
+    const s = fmt(d), h = HOURS.find(h => !state(court, s, h));
+    if (h !== undefined) {
+      stripStart = t; pickDate(s); pickSlot(h);
+      $('slots').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
     }
-    function stopLoading() {
-      document.getElementById('loadingBar').style.width = '100%';
-      setTimeout(() => { document.getElementById('loadingBar').style.width = '0%'; }, 300);
-    }
+  }
+  toast(`No openings for ${courtName(court)} in the next 14 days`);
+}
 
-    // Real-time bookings listener
-    onSnapshot(collection(db, 'bookings'), (snap) => {
-      bookingsCache = [];
-      snap.forEach(d => {
-        bookingsCache.push({ id: d.id, ...d.data() });
-      });
-      renderCalendar();
-      if (selectedDate) renderSlots();
-    }, (err) => console.error('Bookings listener error:', err));
+// ===== slots =====
+function renderSlots(anim) {
+  const sec = $('slots');
+  if (!date) { sec.classList.add('hide'); return; }
+  sec.classList.remove('hide');
+  $('slotsTitle').textContent = `${courtName(court)} • ${pretty(date)}`;
+  const g = $('sg');
+  if (!(ready.b && ready.l)) { g.innerHTML = '<div class="slot sk"></div>'.repeat(12); $('hint').textContent = ''; return; }
+  const open = openCount(court, date);
+  const bk = bookings.filter(b => b.court === court && b.date === date && b.status !== 'cancelled').length;
+  $('hint').textContent = open === 0 ? 'Fully booked — tap ⚡ Next available'
+    : open <= 4 ? `🔥 Only ${open} slot${open > 1 ? 's' : ''} left`
+    : `${open} slots open` + (bk ? ` • ${bk} booking${bk > 1 ? 's' : ''} made` : '');
+  g.innerHTML = '';
+  HOURS.forEach((h, i) => {
+    const st = state(court, date, h), e = document.createElement('button');
+    const inR = start !== null && h >= start && h < start + dur;
+    e.className = 'slot' + (st ? ' ' + st : '') + (inR ? ' sel' : '') + (anim ? ' rise' : '') + (!st && h >= 17 && h <= 19 ? ' hot' : '');
+    if (anim) e.style.animationDelay = i * 20 + 'ms';
+    e.textContent = hl(h); e.disabled = !!st;
+    if (!st) e.onclick = () => pickSlot(h);
+    g.appendChild(e);
+  });
+}
 
-    // Real-time locks listener
-    onSnapshot(collection(db, 'locks'), (snap) => {
-      locksCache = {};
-      const now = Date.now();
-      snap.forEach(d => {
-        const data = d.data();
-        if (data.expires > now) {
-          locksCache[d.id] = data;
-        } else {
-          // Clean expired lock
-          deleteDoc(doc(db, 'locks', d.id)).catch(() => {});
-        }
-      });
-      if (selectedDate) renderSlots();
-    }, (err) => console.error('Locks listener error:', err));
+function pickSlot(h) {
+  buzz(); start = h;
+  while (dur > 1 && !fits(h, dur)) dur--;
+  renderSlots(false); renderDur(); updateBar();
+}
 
-    function makeSlotKey(court, date, start) {
-      return `${court}_${date}_${start}`;
-    }
+function renderDur() {
+  const r = $('durRow');
+  if (start === null) { r.classList.add('hide'); return; }
+  r.classList.remove('hide');
+  r.innerHTML = [1,2,3,4].map(d => `<button class="chip${d === dur ? ' on' : ''}" ${fits(start, d) ? '' : 'disabled'} onclick="setDur(${d})">${d}h</button>`).join('');
+}
+function setDur(d) { dur = d; buzz(); renderSlots(false); renderDur(); updateBar(); }
 
-    // ========== CALENDAR ==========
-    function renderCalendar() {
-      const year = currentDate.getFullYear();
-      const month = currentDate.getMonth();
-      document.getElementById('monthLabel').textContent =
-        currentDate.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+function updateBar() {
+  const bar = $('bar');
+  if (start === null) { bar.classList.remove('show'); return; }
+  $('barInfo').textContent = `${courtName(court)} • ${pretty(date)}`;
+  $('barTime').textContent = `${hl(start)} – ${hl(start + dur)}`;
+  $('barPrice').textContent = peso(total());
+  bar.classList.add('show');
+}
 
-      const firstDay = new Date(year, month, 1).getDay();
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-      const today = new Date();
-      today.setHours(0,0,0,0);
+// ===== sheet =====
+function renderAdds() {
+  $('adds').innerHTML = ADDONS.map(a => `<button class="tg${adds.has(a.id) ? ' on' : ''}" onclick="toggleAdd('${a.id}')">${a.name} +₱${a.price}</button>`).join('');
+  $('priceAmount').textContent = peso(total());
+}
+function toggleAdd(id) { adds.has(id) ? adds.delete(id) : adds.add(id); buzz(); renderAdds(); updateBar(); }
+function openSheet() {
+  $('sumLine').innerHTML = `${courtName(court)} • ${pretty(date)}<br>${hl(start)} – ${hl(start + dur)} (${dur}h)`;
+  $('formError').classList.remove('show'); $('btnPay').disabled = false; renderAdds();
+  $('sbg').classList.add('open');
+}
+function closeSheet() { $('sbg').classList.remove('open'); }
+function showErr(m) { const e = $('formError'); e.textContent = m; e.classList.add('show'); }
 
-      const grid = document.getElementById('calendarGrid');
-      grid.innerHTML = '';
+try { const s = JSON.parse(localStorage.getItem('pbCustomer') || '{}'); $('fullName').value = s.name || ''; $('fbAccount').value = s.fb || ''; $('phone').value = s.phone || ''; } catch (e) {}
 
-      ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(d => {
-        const el = document.createElement('div');
-        el.className = 'day-name';
-        el.textContent = d;
-        grid.appendChild(el);
-      });
+function validate() {
+  const name = $('fullName').value.trim(), fb = $('fbAccount').value.trim(), phone = $('phone').value.trim();
+  if (!name || !fb || !phone) return showErr('Please fill in all fields.');
+  if (phone.replace(/\D/g, '').length < 10) return showErr('Enter a valid phone number.');
+  if (!fits(start, dur)) return showErr('That time is no longer available. Pick another slot.');
+  return { name, fb, phone, court, date, start, duration: dur };
+}
 
-      for (let i = 0; i < firstDay; i++) {
-        const el = document.createElement('div');
-        el.className = 'day-cell empty';
-        grid.appendChild(el);
-      }
+// ===== payment =====
+async function proceedToPayment() {
+  const v = validate(); if (!v) return;
+  $('btnPay').disabled = true; $('btnPay').textContent = 'Reserving…';
+  const exp = Date.now() + LOCK_MIN * 60000, keys = [];
+  for (let h = v.start; h < v.start + v.duration; h++) keys.push(`${v.court}_${v.date}_${h}`);
+  try {
+    await runTransaction(db, async tx => {
+      const refs = keys.map(k => doc(db, 'locks', k));
+      const snaps = await Promise.all(refs.map(r => tx.get(r)));
+      if (snaps.some(s => s.exists() && s.data().expires > Date.now())) throw new Error('taken');
+      refs.forEach((r, i) => tx.set(r, { court: v.court, date: v.date, start: v.start + i, expires: exp, createdAt: Date.now() }));
+    });
+  } catch (e) {
+    showErr(e.message === 'taken' ? 'Somebody just got that slot. Try another.' : 'Network error. Please try again.');
+    $('btnPay').disabled = false; $('btnPay').textContent = 'Proceed to Payment'; return;
+  }
+  try { localStorage.setItem('pbCustomer', JSON.stringify({ name: v.name, fb: v.fb, phone: v.phone })); } catch (e) {}
+  const addons = ADDONS.filter(a => adds.has(a.id)).map(a => a.name);
+  pending = { ...v, keys, addons, total: total() };
+  $('btnPay').textContent = 'Proceed to Payment';
+  closeSheet(); $('home').classList.add('hide'); $('payView').classList.remove('hide'); window.scrollTo(0, 0);
+  $('payAmount').textContent = peso(pending.total);
+  $('payDetails').textContent = `${courtName(v.court)} • ${pretty(v.date)} • ${hl(v.start)} – ${hl(v.start + v.duration)}`;
+  startTimer(exp);
+}
 
-      for (let d = 1; d <= daysInMonth; d++) {
-        const dateObj = new Date(year, month, d);
-        const dateStr = formatDate(dateObj);
-        const el = document.createElement('div');
-        el.className = 'day-cell';
-        el.textContent = d;
+function startTimer(exp) {
+  clearInterval(timer);
+  const tick = () => {
+    const ms = Math.max(0, exp - Date.now()), s = Math.floor(ms / 1000);
+    $('td').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    $('rf').style.strokeDashoffset = 326.7 * (1 - ms / (LOCK_MIN * 60000));
+    $('ring').classList.toggle('urgent', s <= 60);
+    if (ms <= 0) { clearInterval(timer); timeout(); }
+  };
+  tick(); timer = setInterval(tick, 250);
+}
+async function releaseLocks() { if (pending) await Promise.all(pending.keys.map(k => deleteDoc(doc(db, 'locks', k)).catch(() => {}))); }
+async function timeout() { await releaseLocks(); pending = null; $('payView').classList.add('hide'); showResult('Timed out', 'Your hold expired. Go back and pick your slot again.', '⏱'); }
+async function cancelPayment() {
+  clearInterval(timer); await releaseLocks(); pending = null;
+  $('payView').classList.add('hide'); $('home').classList.remove('hide'); renderSlots(false); renderDur(); updateBar();
+}
+async function completePayment() {
+  if (!pending) return;
+  if (!pending.keys.every(k => locks[k] && locks[k].expires > Date.now())) {
+    clearInterval(timer); pending = null; $('payView').classList.add('hide');
+    return showResult('Slot taken', 'Somebody just got the reservation. Try another slot.', '😕');
+  }
+  try {
+    const p = pending;
+    await addDoc(collection(db, 'bookings'), {
+      court: p.court, date: p.date, start: p.start, duration: p.duration,
+      name: p.name, fb: p.fb, phone: p.phone, addons: p.addons, total: p.total,
+      status: 'pending', paidAt: Date.now(), createdAt: Date.now()
+    });
+    await releaseLocks(); clearInterval(timer); pending = null;
+    $('payView').classList.add('hide');
+    showResult('Reservation confirmed', 'We got your reservation. Please check your Facebook for confirmation.', 'ok',
+      `${courtName(p.court)} • ${pretty(p.date)}<br>${hl(p.start)} – ${hl(p.start + p.duration)}<br>${p.addons.length ? p.addons.join(', ') + '<br>' : ''}Total ${peso(p.total)}`);
+  } catch (e) {
+    console.error(e); showResult('Error', 'Something went wrong. Please try again or contact us.', '⚠️');
+  }
+}
 
-        if (dateObj < today) el.classList.add('past');
-        if (dateObj.getTime() === today.getTime()) el.classList.add('today');
-        if (selectedDate === dateStr) el.classList.add('selected');
+// ===== result =====
+function showResult(t, m, icon, sum) {
+  $('rt').textContent = t; $('rm').textContent = m;
+  $('ico').innerHTML = icon === 'ok' ? '<svg class="ck" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M14 27l8 8 16-17"/></svg>' : `<div class="emo">${icon}</div>`;
+  $('rs').classList.toggle('hide', !sum); if (sum) $('rs').innerHTML = sum;
+  $('ov').classList.add('show');
+  if (icon === 'ok') { confetti(); navigator.vibrate && navigator.vibrate([20, 40, 20]); }
+}
+function confetti() {
+  const c = ['#78D5CE', '#4FAFA8', '#F5D76E', '#F2A6A0', '#A7E5DF'];
+  for (let i = 0; i < 36; i++) {
+    const p = document.createElement('i'); p.className = 'cf';
+    p.style.cssText = `left:${45 + Math.random() * 10}%;background:${c[i % 5]};--x:${(Math.random() - .5) * 360}px;--r:${Math.random() * 720}deg;animation-delay:${Math.random() * .15}s`;
+    document.body.appendChild(p); setTimeout(() => p.remove(), 1800);
+  }
+}
+function closeResult() {
+  $('ov').classList.remove('show'); $('home').classList.remove('hide');
+  start = null; dur = 1; adds.clear(); renderSlots(false); renderDur(); updateBar();
+  $('book').scrollIntoView({ behavior: 'smooth' });
+}
+function scrollBook() { $('book').scrollIntoView({ behavior: 'smooth' }); }
 
-        if (bookingsCache.some(b => b.date === dateStr && b.court === currentCourt && b.status !== 'cancelled')) {
-          el.classList.add('has-booking');
-        }
+Object.assign(window, { selectCourt, quick, nextAvail, setDur, toggleAdd, openSheet, closeSheet, proceedToPayment, completePayment, cancelPayment, closeResult, scrollBook });
 
-        el.onclick = () => {
-          if (dateObj < today) return;
-          selectedDate = dateStr;
-          selectedStart = null;
-          renderCalendar();
-          renderSlots();
-          document.getElementById('bookingForm').classList.add('hidden');
-        };
-        grid.appendChild(el);
-      }
-    }
-
-    function changeMonth(delta) {
-      currentDate.setMonth(currentDate.getMonth() + delta);
-      selectedDate = null;
-      selectedStart = null;
-      document.getElementById('slotsSection').classList.add('hidden');
-      document.getElementById('bookingForm').classList.add('hidden');
-      renderCalendar();
-    }
-
-    function formatDate(d) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
-    }
-
-    function formatDisplayDate(dateStr) {
-      const [y, m, d] = dateStr.split('-');
-      const dt = new Date(y, m - 1, d);
-      return dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-    }
-
-    function hourLabel(h) {
-      const ampm = h >= 12 ? 'PM' : 'AM';
-      const hr = h % 12 || 12;
-      return `${hr}:00 ${ampm}`;
-    }
-
-    // ========== SLOTS ==========
-    function renderSlots() {
-      if (!selectedDate) {
-        document.getElementById('slotsSection').classList.add('hidden');
-        return;
-      }
-      document.getElementById('slotsSection').classList.remove('hidden');
-      document.getElementById('slotsTitle').textContent =
-        `Court ${currentCourt} • ${formatDisplayDate(selectedDate)} • Select start time`;
-
-      const grid = document.getElementById('slotsGrid');
-      grid.innerHTML = '';
-      const now = new Date();
-      const isToday = selectedDate === formatDate(now);
-
-      HOURS.forEach(h => {
-        const el = document.createElement('div');
-        el.className = 'slot';
-        el.textContent = hourLabel(h);
-
-        if (isToday && h <= now.getHours()) {
-          el.classList.add('booked');
-          el.textContent += ' • past';
-          grid.appendChild(el);
-          return;
-        }
-
-        const key = makeSlotKey(currentCourt, selectedDate, h);
-        const isBooked = bookingsCache.some(b => {
-          if (b.court !== currentCourt || b.date !== selectedDate || b.status === 'cancelled') return false;
-          return h >= b.start && h < b.start + b.duration;
-        });
-        const isLocked = locksCache[key] && locksCache[key].expires > Date.now();
-
-        if (isBooked) {
-          el.classList.add('booked');
-          el.textContent += ' • taken';
-        } else if (isLocked) {
-          el.classList.add('locked');
-          el.textContent += ' • holding';
-        } else {
-          el.onclick = () => selectSlot(h);
-          if (selectedStart === h) el.classList.add('selected');
-        }
-        grid.appendChild(el);
-      });
-    }
-
-    function selectSlot(h) {
-      selectedStart = h;
-      renderSlots();
-      showBookingForm();
-    }
-
-    function selectCourt(court) {
-      currentCourt = court;
-      document.querySelectorAll('.court-tab').forEach(t => {
-        t.classList.toggle('active', t.dataset.court === court);
-      });
-      selectedStart = null;
-      document.getElementById('bookingForm').classList.add('hidden');
-      renderCalendar();
-      if (selectedDate) renderSlots();
-    }
-
-    // ========== FORM ==========
-    function showBookingForm() {
-      const form = document.getElementById('bookingForm');
-      form.classList.remove('hidden');
-      document.getElementById('formError').classList.remove('show');
-      document.getElementById('selectedInfo').value = `${hourLabel(selectedStart)}`;
-      updatePrice();
-      form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-
-    function updatePrice() {
-      const dur = parseInt(document.getElementById('duration').value, 10);
-      document.getElementById('priceAmount').textContent = `₱${(dur * PRICE_PER_HOUR).toLocaleString()}`;
-    }
-
-    function validateForm() {
-      const name = document.getElementById('fullName').value.trim();
-      const fb = document.getElementById('fbAccount').value.trim();
-      const phone = document.getElementById('phone').value.trim();
-      const dur = parseInt(document.getElementById('duration').value, 10);
-
-      if (!name || !fb || !phone) {
-        showFormError('Please fill in all required fields.');
-        return null;
-      }
-      if (phone.replace(/\D/g, '').length < 10) {
-        showFormError('Please enter a valid phone number.');
-        return null;
-      }
-
-      const end = selectedStart + dur;
-      if (end > 22) {
-        showFormError('Booking would go past 10:00 PM. Choose fewer hours or earlier start.');
-        return null;
-      }
-
-      for (let h = selectedStart; h < end; h++) {
-        const key = makeSlotKey(currentCourt, selectedDate, h);
-        const booked = bookingsCache.some(b => {
-          if (b.court !== currentCourt || b.date !== selectedDate || b.status === 'cancelled') return false;
-          return h >= b.start && h < b.start + b.duration;
-        });
-        const locked = locksCache[key] && locksCache[key].expires > Date.now();
-        if (booked || locked) {
-          showFormError('Unavailable. Try another date or time.');
-          return null;
-        }
-      }
-
-      return { name, fb, phone, duration: dur, court: currentCourt, date: selectedDate, start: selectedStart };
-    }
-
-    function showFormError(msg) {
-      const el = document.getElementById('formError');
-      el.textContent = msg;
-      el.classList.add('show');
-    }
-
-    // ========== PAYMENT FLOW ==========
-    async function proceedToPayment() {
-      const data = validateForm();
-      if (!data) return;
-
-      startLoading();
-      const expires = Date.now() + LOCK_MINUTES * 60 * 1000;
-      const keys = [];
-
-      try {
-        // Create locks in Firestore
-        for (let h = data.start; h < data.start + data.duration; h++) {
-          const key = makeSlotKey(data.court, data.date, h);
-          // Check again right before writing
-          if (locksCache[key] && locksCache[key].expires > Date.now()) {
-            showFormError('Somebody just got the reservation. Try another slot.');
-            stopLoading();
-            renderSlots();
-            return;
-          }
-          await setDoc(doc(db, 'locks', key), {
-            court: data.court,
-            date: data.date,
-            start: h,
-            expires,
-            createdAt: Date.now()
-          });
-          keys.push(key);
-        }
-
-        pendingBooking = { ...data, lockKeys: keys, lockExpires: expires };
-
-        document.getElementById('homeView').classList.add('hidden');
-        document.getElementById('paymentView').classList.add('active');
-
-        const total = data.duration * PRICE_PER_HOUR;
-        document.getElementById('payAmount').textContent = `₱${total.toLocaleString()}`;
-        document.getElementById('payDetails').textContent =
-          `Court ${data.court} • ${formatDisplayDate(data.date)} • ${hourLabel(data.start)} – ${hourLabel(data.start + data.duration)}`;
-
-        startTimer(expires);
-      } catch (err) {
-        console.error(err);
-        showFormError('Network error. Please try again.');
-      } finally {
-        stopLoading();
-      }
-    }
-
-    function startTimer(expiresAt) {
-      clearInterval(timerInterval);
-      const box = document.getElementById('timerBox');
-      const display = document.getElementById('timerDisplay');
-
-      function tick() {
-        const left = Math.max(0, Math.floor((expiresAt - Date.now()) / 1000));
-        const m = Math.floor(left / 60);
-        const s = left % 60;
-        display.textContent = `${m}:${String(s).padStart(2, '0')}`;
-
-        if (left <= 60) box.classList.add('urgent');
-        else box.classList.remove('urgent');
-
-        if (left <= 0) {
-          clearInterval(timerInterval);
-          timeoutPayment();
-        }
-      }
-      tick();
-      timerInterval = setInterval(tick, 250);
-    }
-
-    async function timeoutPayment() {
-      await releaseLocks();
-      pendingBooking = null;
-      document.getElementById('paymentView').classList.remove('active');
-      showResult('Timed out', 'Timed out. Go back to homepage');
-    }
-
-    async function releaseLocks() {
-      if (!pendingBooking) return;
-      try {
-        await Promise.all(
-          pendingBooking.lockKeys.map(k => deleteDoc(doc(db, 'locks', k)).catch(() => {}))
-        );
-      } catch (e) { console.error(e); }
-    }
-
-    async function cancelPayment() {
-      clearInterval(timerInterval);
-      await releaseLocks();
-      pendingBooking = null;
-      document.getElementById('paymentView').classList.remove('active');
-      document.getElementById('homeView').classList.remove('hidden');
-      renderSlots();
-    }
-
-    async function completePayment() {
-      if (!pendingBooking) return;
-      startLoading();
-
-      try {
-        // Final race check via current locksCache
-        const stillMine = pendingBooking.lockKeys.every(k =>
-          locksCache[k] && locksCache[k].expires > Date.now()
-        );
-
-        if (!stillMine) {
-          clearInterval(timerInterval);
-          pendingBooking = null;
-          document.getElementById('paymentView').classList.remove('active');
-          showResult('Taken', 'Somebody just got the reservation. Try another slot.');
-          stopLoading();
-          return;
-        }
-
-        // Create booking document
-        await addDoc(collection(db, 'bookings'), {
-          court: pendingBooking.court,
-          date: pendingBooking.date,
-          start: pendingBooking.start,
-          duration: pendingBooking.duration,
-          name: pendingBooking.name,
-          fb: pendingBooking.fb,
-          phone: pendingBooking.phone,
-          status: 'pending',
-          paidAt: Date.now(),
-          createdAt: Date.now()
-        });
-
-        // Remove locks
-        await releaseLocks();
-        clearInterval(timerInterval);
-        pendingBooking = null;
-
-        document.getElementById('paymentView').classList.remove('active');
-        showResult('Reservation Confirmed', 'We got your reservation. Please check your FB account for confirmation.');
-      } catch (err) {
-        console.error(err);
-        showResult('Error', 'Something went wrong. Please try again or contact us.');
-      } finally {
-        stopLoading();
-      }
-    }
-
-    // ========== OVERVIEW ==========
-    function showOverview() {
-      const content = document.getElementById('overviewContent');
-      content.innerHTML = '';
-      const today = new Date();
-      today.setHours(0,0,0,0);
-
-      for (let i = 0; i < 7; i++) {
-        const d = new Date(today);
-        d.setDate(d.getDate() + i);
-        const dateStr = formatDate(d);
-        const label = i === 0 ? 'Today' : formatDisplayDate(dateStr);
-
-        ['A','B','C'].forEach(court => {
-          const dayBookings = bookingsCache.filter(b =>
-            b.date === dateStr && b.court === court && b.status !== 'cancelled'
-          );
-          const dayLocks = Object.keys(locksCache).filter(k => k.startsWith(`${court}_${dateStr}_`));
-
-          const item = document.createElement('div');
-          item.className = 'overview-item';
-
-          let statusText = 'Fully available';
-          let statusClass = 'available';
-          if (dayBookings.length > 0 || dayLocks.length > 0) {
-            const bookedHours = dayBookings.reduce((s, b) => s + b.duration, 0);
-            const pendingCount = dayBookings.filter(b => b.status === 'pending').length;
-            statusText = `${bookedHours}h booked` +
-              (pendingCount ? ` (${pendingCount} pending)` : '') +
-              (dayLocks.length ? ` + ${dayLocks.length} holding` : '');
-            statusClass = dayBookings.length ? 'booked' : 'locked';
-          }
-
-          item.innerHTML = `
-            <div>
-              <span class="court-badge">${court}</span>
-              <span style="margin-left:0.5rem;">${label}</span>
-            </div>
-            <span class="status ${statusClass}">${statusText}</span>
-          `;
-          content.appendChild(item);
-        });
-      }
-      document.getElementById('overviewOverlay').classList.add('show');
-    }
-
-    function closeOverview() {
-      document.getElementById('overviewOverlay').classList.remove('show');
-    }
-
-    // ========== RESULT ==========
-    function showResult(title, message) {
-      document.getElementById('resultTitle').textContent = title;
-      document.getElementById('resultMessage').textContent = message;
-      document.getElementById('resultOverlay').classList.add('show');
-    }
-
-    function closeResult() {
-      document.getElementById('resultOverlay').classList.remove('show');
-      document.getElementById('homeView').classList.remove('hidden');
-      selectedStart = null;
-      document.getElementById('bookingForm').classList.add('hidden');
-      renderCalendar();
-      if (selectedDate) renderSlots();
-      document.getElementById('fullName').value = '';
-      document.getElementById('fbAccount').value = '';
-      document.getElementById('phone').value = '';
-      document.getElementById('duration').value = '1';
-    }
-
-    // Expose functions to global (for onclick handlers)
-    window.selectCourt = selectCourt;
-    window.changeMonth = changeMonth;
-    window.updatePrice = updatePrice;
-    window.proceedToPayment = proceedToPayment;
-    window.completePayment = completePayment;
-    window.cancelPayment = cancelPayment;
-    window.showOverview = showOverview;
-    window.closeOverview = closeOverview;
-    window.closeResult = closeResult;
-
-    // Init
-    renderCalendar();
-  </script>
+// init: preselect today so slots show right away
+pickDate(fmt(new Date()));
+</script>
 </body>
 </html>
