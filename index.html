@@ -34,7 +34,6 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* ========== HERO ========== */
     .hero {
       position: relative;
       min-height: 100dvh;
@@ -58,7 +57,6 @@
       pointer-events: none;
     }
 
-    /* Decorative pickleballs */
     .ball {
       position: absolute;
       border-radius: 50%;
@@ -121,7 +119,6 @@
       50% { transform: translateX(-50%) translateY(6px); }
     }
 
-    /* ========== MAIN SECTIONS ========== */
     .section {
       padding: 1.5rem 1rem 2.5rem;
       max-width: 720px;
@@ -137,7 +134,6 @@
       gap: 0.5rem;
     }
 
-    /* Court Tabs */
     .court-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -182,7 +178,6 @@
     }
     .court-tab.active .label { color: #d4f0dc; }
 
-    /* General Info Button */
     .btn-general {
       width: 100%;
       background: transparent;
@@ -202,7 +197,6 @@
       background: rgba(245,215,110,0.08);
     }
 
-    /* Calendar */
     .calendar-header {
       display: flex;
       align-items: center;
@@ -255,6 +249,7 @@
       background: var(--card);
       transition: all 0.15s;
       border: 2px solid transparent;
+      position: relative;
     }
     .day-cell:hover:not(.empty):not(.past) {
       border-color: var(--yellow);
@@ -280,9 +275,7 @@
       background: var(--yellow);
       border-radius: 50%;
     }
-    .day-cell { position: relative; }
 
-    /* Time slots */
     .slots-title {
       font-size: 1rem;
       font-weight: 600;
@@ -328,7 +321,6 @@
       cursor: not-allowed;
     }
 
-    /* Booking Form */
     .form-card {
       background: var(--card);
       border-radius: var(--radius);
@@ -415,7 +407,6 @@
     }
     .btn-secondary:hover { border-color: var(--text); color: var(--text); }
 
-    /* Error / Success messages */
     .msg {
       padding: 0.9rem 1rem;
       border-radius: 10px;
@@ -434,14 +425,8 @@
       border: 1px solid var(--success);
       color: #7ddea0;
     }
-    .msg.warning {
-      background: rgba(243,156,18,0.15);
-      border: 1px solid #f39c12;
-      color: #f5c26b;
-    }
     .msg.show { display: block; }
 
-    /* ========== PAYMENT PAGE ========== */
     .payment-page {
       display: none;
       min-height: 100dvh;
@@ -548,7 +533,6 @@
       margin-top: 0.5rem;
     }
 
-    /* Modal / Overlay messages */
     .overlay {
       position: fixed;
       inset: 0;
@@ -579,7 +563,6 @@
       font-size: 0.95rem;
     }
 
-    /* Availability overview */
     .overview-list {
       display: flex;
       flex-direction: column;
@@ -612,7 +595,6 @@
 
     .hidden { display: none !important; }
 
-    /* Footer note */
     .footer-note {
       text-align: center;
       font-size: 0.75rem;
@@ -621,7 +603,17 @@
       opacity: 0.7;
     }
 
-    /* Mobile tweaks */
+    .loading-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: var(--yellow);
+      width: 0%;
+      z-index: 9999;
+      transition: width 0.3s;
+    }
+
     @media (max-width: 400px) {
       .form-row { grid-template-columns: 1fr; }
       .slots-grid { grid-template-columns: repeat(3, 1fr); }
@@ -629,10 +621,10 @@
   </style>
 </head>
 <body>
+  <div class="loading-bar" id="loadingBar"></div>
 
-  <!-- ========== HOME / BOOKING VIEW ========== -->
+  <!-- HOME / BOOKING VIEW -->
   <div id="homeView">
-    <!-- HERO -->
     <section class="hero">
       <div class="ball ball-1"></div>
       <div class="ball ball-2"></div>
@@ -666,7 +658,6 @@
         📅 View All Courts &amp; Availabilities
       </button>
 
-      <!-- Calendar -->
       <div class="calendar-header">
         <button class="nav-btn" onclick="changeMonth(-1)">‹</button>
         <h3 id="monthLabel">December 2026</h3>
@@ -679,7 +670,6 @@
         <div class="slots-grid" id="slotsGrid"></div>
       </div>
 
-      <!-- Booking Form -->
       <div id="bookingForm" class="form-card hidden">
         <div id="formError" class="msg error"></div>
         <div class="form-group">
@@ -722,7 +712,7 @@
     </div>
   </div>
 
-  <!-- ========== PAYMENT VIEW ========== -->
+  <!-- PAYMENT VIEW -->
   <div id="paymentView" class="payment-page">
     <div class="timer-box" id="timerBox">
       <div class="time" id="timerDisplay">5:00</div>
@@ -746,7 +736,7 @@
     <button class="btn btn-secondary" onclick="cancelPayment()">Cancel &amp; Go Back</button>
   </div>
 
-  <!-- ========== OVERVIEW MODAL ========== -->
+  <!-- OVERVIEW MODAL -->
   <div id="overviewOverlay" class="overlay">
     <div class="overlay-card" style="max-width: 380px; max-height: 80vh; overflow-y: auto;">
       <h3>All Courts Availability</h3>
@@ -756,7 +746,7 @@
     </div>
   </div>
 
-  <!-- ========== RESULT OVERLAY ========== -->
+  <!-- RESULT OVERLAY -->
   <div id="resultOverlay" class="overlay">
     <div class="overlay-card">
       <h3 id="resultTitle">Success</h3>
@@ -765,62 +755,85 @@
     </div>
   </div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getFirestore, collection, doc, setDoc, addDoc, getDocs, deleteDoc,
+      onSnapshot, query, where, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC1irCeoCkqHknXhcO8-G9ba7BS5-3V2EE",
+      authDomain: "pickleball-8254c.firebaseapp.com",
+      projectId: "pickleball-8254c",
+      storageBucket: "pickleball-8254c.firebasestorage.app",
+      messagingSenderId: "502353003597",
+      appId: "1:502353003597:web:7c42a5bb1626e949918804",
+      measurementId: "G-RZ39VCWB2E"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
     // ========== STATE ==========
-    const HOURS = [5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]; // start hours (5AM–9PM last start for 1hr ending 10PM)
+    const HOURS = [5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21];
     const PRICE_PER_HOUR = 350;
     const LOCK_MINUTES = 5;
 
     let currentCourt = 'A';
-    let currentDate = new Date(); // viewed month
-    let selectedDate = null; // YYYY-MM-DD
+    let currentDate = new Date();
+    let selectedDate = null;
     let selectedStart = null;
-    let pendingBooking = null; // temp data while on payment
+    let pendingBooking = null;
     let timerInterval = null;
-    let lockKey = null;
+    let bookingsCache = [];
+    let locksCache = {};
 
-    // ========== STORAGE HELPERS ==========
-    function getBookings() {
-      try {
-        return JSON.parse(localStorage.getItem('pb_bookings') || '[]');
-      } catch { return []; }
+    // ========== FIREBASE DATA ==========
+    function startLoading() {
+      document.getElementById('loadingBar').style.width = '70%';
     }
-    function saveBookings(arr) {
-      localStorage.setItem('pb_bookings', JSON.stringify(arr));
-    }
-    function getLocks() {
-      try {
-        return JSON.parse(localStorage.getItem('pb_locks') || '{}');
-      } catch { return {}; }
-    }
-    function saveLocks(obj) {
-      localStorage.setItem('pb_locks', JSON.stringify(obj));
+    function stopLoading() {
+      document.getElementById('loadingBar').style.width = '100%';
+      setTimeout(() => { document.getElementById('loadingBar').style.width = '0%'; }, 300);
     }
 
-    function cleanExpiredLocks() {
-      const locks = getLocks();
+    // Real-time bookings listener
+    onSnapshot(collection(db, 'bookings'), (snap) => {
+      bookingsCache = [];
+      snap.forEach(d => {
+        bookingsCache.push({ id: d.id, ...d.data() });
+      });
+      renderCalendar();
+      if (selectedDate) renderSlots();
+    }, (err) => console.error('Bookings listener error:', err));
+
+    // Real-time locks listener
+    onSnapshot(collection(db, 'locks'), (snap) => {
+      locksCache = {};
       const now = Date.now();
-      let changed = false;
-      for (const key in locks) {
-        if (locks[key].expires < now) {
-          delete locks[key];
-          changed = true;
+      snap.forEach(d => {
+        const data = d.data();
+        if (data.expires > now) {
+          locksCache[d.id] = data;
+        } else {
+          // Clean expired lock
+          deleteDoc(doc(db, 'locks', d.id)).catch(() => {});
         }
-      }
-      if (changed) saveLocks(locks);
-      return locks;
-    }
+      });
+      if (selectedDate) renderSlots();
+    }, (err) => console.error('Locks listener error:', err));
 
     function makeSlotKey(court, date, start) {
-      return `${court}|${date}|${start}`;
+      return `${court}_${date}_${start}`;
     }
 
     // ========== CALENDAR ==========
     function renderCalendar() {
       const year = currentDate.getFullYear();
       const month = currentDate.getMonth();
-      const label = currentDate.toLocaleString('en-US', { month: 'long', year: 'numeric' });
-      document.getElementById('monthLabel').textContent = label;
+      document.getElementById('monthLabel').textContent =
+        currentDate.toLocaleString('en-US', { month: 'long', year: 'numeric' });
 
       const firstDay = new Date(year, month, 1).getDay();
       const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -830,8 +843,7 @@
       const grid = document.getElementById('calendarGrid');
       grid.innerHTML = '';
 
-      const dayNames = ['Su','Mo','Tu','We','Th','Fr','Sa'];
-      dayNames.forEach(d => {
+      ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(d => {
         const el = document.createElement('div');
         el.className = 'day-name';
         el.textContent = d;
@@ -855,9 +867,7 @@
         if (dateObj.getTime() === today.getTime()) el.classList.add('today');
         if (selectedDate === dateStr) el.classList.add('selected');
 
-        // Check if any booking on this day for current court
-        const bookings = getBookings();
-        if (bookings.some(b => b.date === dateStr && b.court === currentCourt)) {
+        if (bookingsCache.some(b => b.date === dateStr && b.court === currentCourt && b.status !== 'cancelled')) {
           el.classList.add('has-booking');
         }
 
@@ -908,13 +918,11 @@
         return;
       }
       document.getElementById('slotsSection').classList.remove('hidden');
-      document.getElementById('slotsTitle').textContent = `Court ${currentCourt} • ${formatDisplayDate(selectedDate)} • Select start time`;
+      document.getElementById('slotsTitle').textContent =
+        `Court ${currentCourt} • ${formatDisplayDate(selectedDate)} • Select start time`;
 
-      const locks = cleanExpiredLocks();
-      const bookings = getBookings();
       const grid = document.getElementById('slotsGrid');
       grid.innerHTML = '';
-
       const now = new Date();
       const isToday = selectedDate === formatDate(now);
 
@@ -923,7 +931,6 @@
         el.className = 'slot';
         el.textContent = hourLabel(h);
 
-        // Past hours today
         if (isToday && h <= now.getHours()) {
           el.classList.add('booked');
           el.textContent += ' • past';
@@ -931,13 +938,12 @@
           return;
         }
 
-        // Check if any booking overlaps this start hour for this court/date
         const key = makeSlotKey(currentCourt, selectedDate, h);
-        const isBooked = bookings.some(b => {
-          if (b.court !== currentCourt || b.date !== selectedDate) return false;
+        const isBooked = bookingsCache.some(b => {
+          if (b.court !== currentCourt || b.date !== selectedDate || b.status === 'cancelled') return false;
           return h >= b.start && h < b.start + b.duration;
         });
-        const isLocked = locks[key] && locks[key].expires > Date.now();
+        const isLocked = locksCache[key] && locksCache[key].expires > Date.now();
 
         if (isBooked) {
           el.classList.add('booked');
@@ -982,8 +988,7 @@
 
     function updatePrice() {
       const dur = parseInt(document.getElementById('duration').value, 10);
-      const total = dur * PRICE_PER_HOUR;
-      document.getElementById('priceAmount').textContent = `₱${total.toLocaleString()}`;
+      document.getElementById('priceAmount').textContent = `₱${(dur * PRICE_PER_HOUR).toLocaleString()}`;
     }
 
     function validateForm() {
@@ -1001,20 +1006,19 @@
         return null;
       }
 
-      // Check if requested duration fits and is free
       const end = selectedStart + dur;
       if (end > 22) {
         showFormError('Booking would go past 10:00 PM. Choose fewer hours or earlier start.');
         return null;
       }
 
-      // Re-check availability for the whole range
-      const bookings = getBookings();
-      const locks = cleanExpiredLocks();
       for (let h = selectedStart; h < end; h++) {
         const key = makeSlotKey(currentCourt, selectedDate, h);
-        const booked = bookings.some(b => b.court === currentCourt && b.date === selectedDate && h >= b.start && h < b.start + b.duration);
-        const locked = locks[key] && locks[key].expires > Date.now();
+        const booked = bookingsCache.some(b => {
+          if (b.court !== currentCourt || b.date !== selectedDate || b.status === 'cancelled') return false;
+          return h >= b.start && h < b.start + b.duration;
+        });
+        const locked = locksCache[key] && locksCache[key].expires > Date.now();
         if (booked || locked) {
           showFormError('Unavailable. Try another date or time.');
           return null;
@@ -1031,41 +1035,52 @@
     }
 
     // ========== PAYMENT FLOW ==========
-    function proceedToPayment() {
+    async function proceedToPayment() {
       const data = validateForm();
       if (!data) return;
 
-      // Create temporary locks for all hours in the booking
-      const locks = cleanExpiredLocks();
+      startLoading();
       const expires = Date.now() + LOCK_MINUTES * 60 * 1000;
       const keys = [];
-      for (let h = data.start; h < data.start + data.duration; h++) {
-        const key = makeSlotKey(data.court, data.date, h);
-        // Double-check no one just locked it
-        if (locks[key] && locks[key].expires > Date.now()) {
-          showFormError('Somebody just got the reservation. Try another slot.');
-          renderSlots();
-          return;
+
+      try {
+        // Create locks in Firestore
+        for (let h = data.start; h < data.start + data.duration; h++) {
+          const key = makeSlotKey(data.court, data.date, h);
+          // Check again right before writing
+          if (locksCache[key] && locksCache[key].expires > Date.now()) {
+            showFormError('Somebody just got the reservation. Try another slot.');
+            stopLoading();
+            renderSlots();
+            return;
+          }
+          await setDoc(doc(db, 'locks', key), {
+            court: data.court,
+            date: data.date,
+            start: h,
+            expires,
+            createdAt: Date.now()
+          });
+          keys.push(key);
         }
-        locks[key] = { expires, id: Date.now() + Math.random() };
-        keys.push(key);
+
+        pendingBooking = { ...data, lockKeys: keys, lockExpires: expires };
+
+        document.getElementById('homeView').classList.add('hidden');
+        document.getElementById('paymentView').classList.add('active');
+
+        const total = data.duration * PRICE_PER_HOUR;
+        document.getElementById('payAmount').textContent = `₱${total.toLocaleString()}`;
+        document.getElementById('payDetails').textContent =
+          `Court ${data.court} • ${formatDisplayDate(data.date)} • ${hourLabel(data.start)} – ${hourLabel(data.start + data.duration)}`;
+
+        startTimer(expires);
+      } catch (err) {
+        console.error(err);
+        showFormError('Network error. Please try again.');
+      } finally {
+        stopLoading();
       }
-      saveLocks(locks);
-
-      pendingBooking = { ...data, lockKeys: keys, lockExpires: expires };
-      lockKey = keys[0];
-
-      // Switch views
-      document.getElementById('homeView').classList.add('hidden');
-      document.getElementById('paymentView').classList.add('active');
-
-      // Fill payment info
-      const total = data.duration * PRICE_PER_HOUR;
-      document.getElementById('payAmount').textContent = `₱${total.toLocaleString()}`;
-      document.getElementById('payDetails').textContent =
-        `Court ${data.court} • ${formatDisplayDate(data.date)} • ${hourLabel(data.start)} – ${hourLabel(data.start + data.duration)}`;
-
-      startTimer(expires);
     }
 
     function startTimer(expiresAt) {
@@ -1091,79 +1106,86 @@
       timerInterval = setInterval(tick, 250);
     }
 
-    function timeoutPayment() {
-      releaseLocks();
+    async function timeoutPayment() {
+      await releaseLocks();
       pendingBooking = null;
       document.getElementById('paymentView').classList.remove('active');
       showResult('Timed out', 'Timed out. Go back to homepage');
     }
 
-    function releaseLocks() {
+    async function releaseLocks() {
       if (!pendingBooking) return;
-      const locks = getLocks();
-      pendingBooking.lockKeys.forEach(k => delete locks[k]);
-      saveLocks(locks);
+      try {
+        await Promise.all(
+          pendingBooking.lockKeys.map(k => deleteDoc(doc(db, 'locks', k)).catch(() => {}))
+        );
+      } catch (e) { console.error(e); }
     }
 
-    function cancelPayment() {
+    async function cancelPayment() {
       clearInterval(timerInterval);
-      releaseLocks();
+      await releaseLocks();
       pendingBooking = null;
       document.getElementById('paymentView').classList.remove('active');
       document.getElementById('homeView').classList.remove('hidden');
       renderSlots();
     }
 
-    function completePayment() {
+    async function completePayment() {
       if (!pendingBooking) return;
+      startLoading();
 
-      // Final race check: is our lock still valid and are we still the holder?
-      const locks = cleanExpiredLocks();
-      const stillMine = pendingBooking.lockKeys.every(k => locks[k] && locks[k].expires > Date.now());
+      try {
+        // Final race check via current locksCache
+        const stillMine = pendingBooking.lockKeys.every(k =>
+          locksCache[k] && locksCache[k].expires > Date.now()
+        );
 
-      if (!stillMine) {
+        if (!stillMine) {
+          clearInterval(timerInterval);
+          pendingBooking = null;
+          document.getElementById('paymentView').classList.remove('active');
+          showResult('Taken', 'Somebody just got the reservation. Try another slot.');
+          stopLoading();
+          return;
+        }
+
+        // Create booking document
+        await addDoc(collection(db, 'bookings'), {
+          court: pendingBooking.court,
+          date: pendingBooking.date,
+          start: pendingBooking.start,
+          duration: pendingBooking.duration,
+          name: pendingBooking.name,
+          fb: pendingBooking.fb,
+          phone: pendingBooking.phone,
+          status: 'pending',
+          paidAt: Date.now(),
+          createdAt: Date.now()
+        });
+
+        // Remove locks
+        await releaseLocks();
         clearInterval(timerInterval);
         pendingBooking = null;
+
         document.getElementById('paymentView').classList.remove('active');
-        showResult('Taken', 'Somebody just got the reservation. Try another slot.');
-        return;
+        showResult('Reservation Confirmed', 'We got your reservation. Please check your FB account for confirmation.');
+      } catch (err) {
+        console.error(err);
+        showResult('Error', 'Something went wrong. Please try again or contact us.');
+      } finally {
+        stopLoading();
       }
-
-      // Convert locks to permanent booking
-      const bookings = getBookings();
-      bookings.push({
-        court: pendingBooking.court,
-        date: pendingBooking.date,
-        start: pendingBooking.start,
-        duration: pendingBooking.duration,
-        name: pendingBooking.name,
-        fb: pendingBooking.fb,
-        phone: pendingBooking.phone,
-        paidAt: Date.now()
-      });
-      saveBookings(bookings);
-
-      // Remove locks
-      pendingBooking.lockKeys.forEach(k => delete locks[k]);
-      saveLocks(locks);
-
-      clearInterval(timerInterval);
-      pendingBooking = null;
-
-      document.getElementById('paymentView').classList.remove('active');
-      showResult('Reservation Confirmed', 'We got your reservation. Please check your FB account for confirmation.');
     }
 
     // ========== OVERVIEW ==========
     function showOverview() {
       const content = document.getElementById('overviewContent');
       content.innerHTML = '';
-      const bookings = getBookings();
-      const locks = cleanExpiredLocks();
       const today = new Date();
       today.setHours(0,0,0,0);
 
-      let hasAny = false;
       for (let i = 0; i < 7; i++) {
         const d = new Date(today);
         d.setDate(d.getDate() + i);
@@ -1171,8 +1193,10 @@
         const label = i === 0 ? 'Today' : formatDisplayDate(dateStr);
 
         ['A','B','C'].forEach(court => {
-          const dayBookings = bookings.filter(b => b.date === dateStr && b.court === court);
-          const dayLocks = Object.keys(locks).filter(k => k.startsWith(`${court}|${dateStr}|`));
+          const dayBookings = bookingsCache.filter(b =>
+            b.date === dateStr && b.court === court && b.status !== 'cancelled'
+          );
+          const dayLocks = Object.keys(locksCache).filter(k => k.startsWith(`${court}_${dateStr}_`));
 
           const item = document.createElement('div');
           item.className = 'overview-item';
@@ -1181,7 +1205,10 @@
           let statusClass = 'available';
           if (dayBookings.length > 0 || dayLocks.length > 0) {
             const bookedHours = dayBookings.reduce((s, b) => s + b.duration, 0);
-            statusText = `${bookedHours}h booked` + (dayLocks.length ? ` + ${dayLocks.length} holding` : '');
+            const pendingCount = dayBookings.filter(b => b.status === 'pending').length;
+            statusText = `${bookedHours}h booked` +
+              (pendingCount ? ` (${pendingCount} pending)` : '') +
+              (dayLocks.length ? ` + ${dayLocks.length} holding` : '');
             statusClass = dayBookings.length ? 'booked' : 'locked';
           }
 
@@ -1193,11 +1220,7 @@
             <span class="status ${statusClass}">${statusText}</span>
           `;
           content.appendChild(item);
-          hasAny = true;
         });
-      }
-      if (!hasAny) {
-        content.innerHTML = '<p style="color:var(--muted); text-align:center;">No data yet.</p>';
       }
       document.getElementById('overviewOverlay').classList.add('show');
     }
@@ -1216,29 +1239,29 @@
     function closeResult() {
       document.getElementById('resultOverlay').classList.remove('show');
       document.getElementById('homeView').classList.remove('hidden');
-      // Reset selection
       selectedStart = null;
       document.getElementById('bookingForm').classList.add('hidden');
       renderCalendar();
       if (selectedDate) renderSlots();
-      // Clear form
       document.getElementById('fullName').value = '';
       document.getElementById('fbAccount').value = '';
       document.getElementById('phone').value = '';
       document.getElementById('duration').value = '1';
     }
 
-    // ========== INIT ==========
+    // Expose functions to global (for onclick handlers)
+    window.selectCourt = selectCourt;
+    window.changeMonth = changeMonth;
+    window.updatePrice = updatePrice;
+    window.proceedToPayment = proceedToPayment;
+    window.completePayment = completePayment;
+    window.cancelPayment = cancelPayment;
+    window.showOverview = showOverview;
+    window.closeOverview = closeOverview;
+    window.closeResult = closeResult;
+
+    // Init
     renderCalendar();
-
-    // Clean locks on load
-    cleanExpiredLocks();
-
-    // Optional: listen for storage events so multiple tabs see updates
-    window.addEventListener('storage', () => {
-      cleanExpiredLocks();
-      renderSlots();
-    });
   </script>
 </body>
 </html>
