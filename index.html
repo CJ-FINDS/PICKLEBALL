@@ -536,9 +536,9 @@ async function copyAndContinue() {
 function shareDetails() { if (navigator.share) navigator.share({ title: 'Pickleball reservation', text: copiedBookingText }).catch(() => {}); }
 
 function openMessagePopup(copied) {
-  $('popTitle').textContent = copied === true ? 'Details copied!' : "Let's get you playing!";
+  $('popTitle').textContent = copied === true ? 'Choose where to message us:' : "Let's get you playing!";
   $('popMsg').textContent = copied === true
-    ? 'Choose where to message us, then paste your booking details into the chat.'
+    ? 'Your details are copied. Paste your booking details into our chat.'
     : 'Message us to reserve. Tip: pick your court and time first, and we will copy your details for you.';
   $('shareBtn').classList.toggle('hide', !(copied === true && navigator.share));
   $('socialPopup').classList.add('show'); setLock();
