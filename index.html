@@ -114,6 +114,84 @@ body{background:radial-gradient(circle at 10% 0%,#dceeff 0,transparent 32rem),li
 @media(max-width:620px){.topbar{padding:13px 16px}.live-pill{display:none}.top-message{padding:9px 13px;font-size:.75rem}.hero{margin:4px 12px 20px;min-height:520px;display:flex;flex-direction:column-reverse;border-radius:26px}.hero-photo{width:100%;min-height:270px;clip-path:none;background-position:center 30%;background-image:linear-gradient(180deg,#a9d4f700 68%,#a9d4f7 100%),url('photos/PICKLE.jpg')}.hero-copy{padding:22px 25px 28px}.hero h1{font-size:4.1rem;margin:13px 0 10px}.hero .tag{font-size:.88rem;margin-bottom:16px}.hero-note{margin-top:16px}.photo-badge{right:5%;bottom:8%}.orb-one{right:15%;top:8%}.wrap{padding:18px 15px 28px}.courts{gap:8px}.court{padding:15px 5px;border-radius:17px}.court b{font-size:1rem}.court small{font-size:.61rem}.sg{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.slot{font-size:.78rem;min-height:48px}.bar{width:calc(100% - 18px);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}.bar .btn{padding:.8rem .9rem;font-size:.85rem}.bar b{font-size:.8rem}.bar small{font-size:.7rem}}
 @media(prefers-reduced-motion:reduce){.hero-orb{display:none}}
 </style>
+
+<style id="aqua-sky-blue-palette">
+:root{
+  --a:#35b9d5;--a2:#20a6c6;--ad:#1689a8;
+  --bg:#f4fbfd;--t:#17465b;--m:#668797;--bd:#cce8ef;--soft:#e4f5f9;
+  --yellow:#35b9d5;--yellow-soft:#dff5fa;--yellow-deep:#159bb9;
+  --sh:0 8px 28px rgba(27,126,153,.10)
+}
+body{background:radial-gradient(circle at 10% 0%,#e2f7fb 0,transparent 32rem),linear-gradient(180deg,#f8fdfe 0%,#eff9fc 54%,#e8f5f9 100%);color:var(--t)}
+.topbar{background:#f8fdfe}
+.brand{color:#15536b}
+.brand-mark{background:linear-gradient(145deg,#48c8df,#1da9c8);box-shadow:0 6px 16px #2bb4d044}
+.brand-sub{color:#83a9b6}
+.live-pill{color:#397f91}
+.live-pill i{background:#35b9a9;box-shadow:0 0 0 4px #35b9a922}
+.top-message{color:#168aa8;box-shadow:0 5px 18px #2b9bb514}
+.hero{background:linear-gradient(115deg,#e4f7fb 0%,#a9deeb 54%,#55c2d9 100%)}
+.hero h1{color:#15536b}
+.hero h1 em{color:#fff;text-shadow:0 3px 16px #168aa833}
+.tag{color:#397f91}
+.eyebrow{color:#218ba5}
+.eyebrow-ball{background:#35b9d5;box-shadow:0 0 0 5px #35b9d533}
+.btn{background:linear-gradient(135deg,#35b9d5,#159bb9);color:#fff;box-shadow:0 5px 16px #159bb933}
+.btn2{background:transparent;border-color:#9bcbd6;color:#39798c;box-shadow:none}
+.hero .btn{background:#fff;color:#1685a0;box-shadow:0 8px 22px #168aa822}
+.hero-rate b{color:#15536b}.hero-rate small,.hero-note{color:#397f91}
+.hero-photo{background-image:linear-gradient(90deg,#a9deeb 0%,#a9deeb00 25%),url('photos/PICKLE.jpg');background-size:cover;background-position:center 38%;background-repeat:no-repeat}
+.photo-badge{color:#15536b;box-shadow:0 8px 24px #168aa822}
+.photo-badge>span:first-child{background:#dff5fa}
+.photo-badge small{color:#7398a5}
+.hero-orb,.ball{background:radial-gradient(circle at 32% 28%,#c9f2f8 0%,#48c5dc 52%,#159bb9 100%);box-shadow:inset -5px -7px 10px #087e9622,0 6px 18px #168aa822}
+.st{color:#174f68}
+.section-kicker{color:#218ba5}
+.step-pill{color:#168ba8;background:#e0f4f8}
+.step-pill i{color:#8bb9c5}
+.court{border-color:#cce8ef;box-shadow:0 6px 18px #277f970d}
+.court b{color:#218ba5}
+.court.on{background:linear-gradient(145deg,#e5f8fb,#cceef4);border-color:#26b1cc;box-shadow:0 8px 22px #26b1cc22}
+.chip{border-color:#cce8ef;color:#39798c}
+.chip.on,.chip.nx{background:#25aecb;border-color:#25aecb;color:#fff}
+.dc{border-color:#d1eaf0;box-shadow:0 4px 12px #277f9709}
+.dc b{color:#28677d}
+.dc.sel{background:#2ab4d0;border-color:#2ab4d0;box-shadow:0 7px 18px #2ab4d044}
+.dc.sel b,.dc.sel small{color:#fff}
+.dc.sel .dot{background:#e6fbff}
+.legend{color:#7798a5}
+.dot.g{background:#35b9d5}.dot.y{background:#20a6c6}
+.hint{color:#168ba8}
+.slot{border-color:#d1eaf0;color:#39798c}
+.slot.sel{background:#def5f9;border:2px solid #25aecb;color:#176d85;box-shadow:0 5px 15px #25aecb22}
+.slot.l{background:#e9f7fa;color:#347d8d;border-color:#bfe6ed}
+.bar{border-color:#cce8ef;box-shadow:0 -8px 32px #247f971c}
+.bar .btn{background:linear-gradient(135deg,#35b9d5,#159bb9);color:#fff;box-shadow:0 5px 14px #25aecb44}
+.bar b{color:#15536b}.bar small{color:#7398a5}
+.sbg{background:#174b5c66}
+.sheet{box-shadow:0 -15px 50px #1d718522}
+.sheet h3{color:#15536b}
+.sum{background:#e3f5f9;color:#287d94}
+.fg label{color:#668797}
+.fg input{background:#f4fbfd;border-color:#cce8ef;color:#17465b}
+.fg input:focus{border-color:#25aecb;box-shadow:0 0 0 3px #25aecb1c}
+.tg{border-color:#a8dce6;color:#668797}
+.tg.on{border-color:#20a6c6;background:#dff5fa;color:#17465b}
+.price b{color:#1689a8}
+.copy-btn{background:linear-gradient(135deg,#35b9d5,#159bb9);box-shadow:0 5px 16px #159bb933}
+.copy-btn.copied{background:linear-gradient(135deg,#35B96D,#198B4B)}
+.social-overlay{background:rgba(23,70,91,.48)}
+.social-popup h3{color:#17465b}
+.social-link{border-color:#cce8ef;color:#17465b}
+.foot{color:#7898a5}
+.toast{background:#15536b;box-shadow:0 8px 22px #15536b33}
+.err{background:#fff0ef;border-color:#f0ceca;color:#a94742}
+.slot.b{background:#fff0ef;color:#bd7773;border-color:#efd8d7}
+@media(max-width:620px){
+  .hero-photo{background-image:linear-gradient(180deg,#a9deeb00 68%,#a9deeb 100%),url('photos/PICKLE.jpg');background-size:cover;background-position:center 30%;background-repeat:no-repeat}
+}
+</style>
+
 </head>
 <body>
 <div id="home">
@@ -127,7 +205,6 @@ body{background:radial-gradient(circle at 10% 0%,#dceeff 0,transparent 32rem),li
       <h1>Book<br>Play<br><em>Win.</em></h1>
       <p class="tag">Find your court. Pick your time. We'll handle the rest.</p>
       <div class="hero-actions"><button class="btn" onclick="document.getElementById('book').scrollIntoView({behavior:'smooth'})">Book a court <span>→</span></button><span class="hero-rate"><b>₱350</b><small>per hour</small></span></div>
-      <div class="hero-note"><span>🏓</span> Just pickleball. All game.</div>
     </div>
 
     <!-- HOMEPAGE IMAGE -->
@@ -145,7 +222,7 @@ body{background:radial-gradient(circle at 10% 0%,#dceeff 0,transparent 32rem),li
     <div class="courts" id="courts"></div>
     <div class="section-heading compact"><div><span class="section-kicker">YOUR SCHEDULE</span><h2 class="st">Choose a date</h2></div><span class="step-pill">02 <i> / </i> 03</span></div>
     <div class="qrow">
-      <button class="chip nx" onclick="nextAvail()">⚡ Next available</button>
+      <button class="chip nx" onclick="nextAvail()">Next available</button>
       <button class="chip" onclick="quick('today')">Today</button>
       <button class="chip" onclick="quick('tom')">Tomorrow</button>
       <button class="chip" onclick="quick('wknd')">Weekend</button>
