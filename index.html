@@ -103,7 +103,7 @@ body{background:radial-gradient(circle at 10% 0%,#dceeff 0,transparent 32rem),li
 .hero .tag{color:#3f6e99;font-size:1rem;line-height:1.5;max-width:330px;margin:0 0 22px}.hero-actions{display:flex;align-items:center;gap:18px}.hero .btn{width:auto;display:flex;align-items:center;gap:22px;padding:14px 22px;border-radius:999px;background:#fff;color:#2464a2;box-shadow:0 8px 22px #1c5d9324;animation:none}.hero .btn span{font-size:1.25rem}.hero-rate b{display:block;font-size:1.15rem;color:#164675}.hero-rate small{color:#557b9f;font-size:.7rem}.hero-note{margin-top:28px;color:#3b6c96;font-size:.78rem;font-weight:750;display:flex;align-items:center;gap:8px}
 .hero-photo{position:relative;min-height:420px;background-image:linear-gradient(90deg,#a9d4f7 0%,#a9d4f700 25%),url('photos/PICKLE.jpg');background-size:cover;background-position:center 38%;clip-path:ellipse(91% 95% at 68% 50%)}
 .photo-badge{position:absolute;right:7%;bottom:9%;display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:18px;background:#ffffffdf;backdrop-filter:blur(12px);box-shadow:0 8px 24px #16467522;color:#244e78}.photo-badge>span:first-child{width:38px;height:38px;border-radius:13px;background:#fff3a8;display:grid;place-items:center;font-size:1.2rem}.photo-badge b,.photo-badge small{display:block}.photo-badge b{font-size:.7rem;letter-spacing:.1em}.photo-badge small{font-size:.65rem;color:#7890a8;margin-top:3px}
-.hero-orb{position:absolute;border-radius:50%;background:#f5d928;opacity:.9;box-shadow:inset -5px -7px 10px #9b800022,0 6px 18px #275c8b22;z-index:1}.orb-one{width:25px;height:25px;right:45%;top:12%}.orb-two{width:13px;height:13px;right:7%;top:25%;opacity:.8}
+.hero-orb{position:absolute;border-radius:50%;background:#f5d928;opacity:.9;box-shadow:inset -5px -7px 10px #9b800022,0 6px 18px #275c8b22;z-index:1}.orb-one{width:25px;height:25px;right:45%;top:12%}.orb-two{width:13px;height:13px;right:7%;top:25%}
 .wrap{max-width:900px;padding:22px 22px 30px;margin:0 auto}.section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:4px 0 16px}.section-heading.compact{margin-top:27px}.st{font-size:1.22rem;font-weight:900;letter-spacing:-.035em;color:#193e66;margin:0 0 12px}.section-heading .st{margin-bottom:0}.section-kicker{font-size:.61rem;color:#7c9ab6}.step-pill{font-size:.7rem;font-weight:900;color:#3d83c8;background:#e0efff;padding:8px 12px;border-radius:999px}.step-pill i{font-style:normal;color:#9db6cc}.court-label{margin-bottom:12px}
 .courts{gap:12px}.court{border:1px solid #d9e8f7;border-radius:20px;padding:18px 12px;background:#ffffffd9;box-shadow:0 6px 18px #315d8b0a;transition:transform .25s,border-color .25s,box-shadow .25s,background .25s}.court b{font-size:1.15rem;color:#2b6da9}.court small{font-size:.7rem;letter-spacing:.02em}.court.on{background:linear-gradient(145deg,#fff8ce,#e7f2ff);border:2px solid #e7cb35;box-shadow:0 8px 22px #d6bb3522;transform:translateY(-2px)}
 .qrow{gap:8px;padding:4px 0 12px}.chip{border:1px solid #d8e7f6;border-radius:999px;min-height:42px;padding:0 16px;color:#54718d;background:#fff;transition:all .22s}.chip.on,.chip.nx{background:#3688e8;border-color:#3688e8;color:#fff}.chip:disabled{opacity:.35}.strip{gap:10px;padding:6px 2px 14px}.dc{width:61px;min-height:78px;border:1px solid #dce9f6;border-radius:18px;background:#ffffffdb;box-shadow:0 4px 12px #315d8b09;gap:5px;transition:transform .2s,background .2s,border .2s}.dc:active{transform:scale(.94)}.dc b{font-size:1.28rem;color:#2a5279}.dc small{font-size:.66rem}.dc.sel{background:#3488e8;border:1px solid #3488e8;box-shadow:0 7px 18px #3488e844}.dc.sel b,.dc.sel small{color:#fff}.dc.sel .dot{background:#ffe35d}.legend{padding:0 2px;color:#8196aa}
@@ -116,264 +116,62 @@ body{background:radial-gradient(circle at 10% 0%,#dceeff 0,transparent 32rem),li
 </style>
 
 <style id="aqua-sky-blue-palette">
-:root{
-  --a:#35b9d5;--a2:#20a6c6;--ad:#1689a8;
-  --bg:#f4fbfd;--t:#17465b;--m:#668797;--bd:#cce8ef;--soft:#e4f5f9;
-  --yellow:#35b9d5;--yellow-soft:#dff5fa;--yellow-deep:#159bb9;
-  --sh:0 8px 28px rgba(27,126,153,.10)
-}
+:root{--a:#35b9d5;--a2:#20a6c6;--ad:#1689a8;--bg:#f4fbfd;--t:#17465b;--m:#668797;--bd:#cce8ef;--soft:#e4f5f9;--yellow:#35b9d5;--yellow-soft:#dff5fa;--yellow-deep:#159bb9;--sh:0 8px 28px rgba(27,126,153,.10)}
 body{background:radial-gradient(circle at 10% 0%,#e2f7fb 0,transparent 32rem),linear-gradient(180deg,#f8fdfe 0%,#eff9fc 54%,#e8f5f9 100%);color:var(--t)}
-.topbar{background:#f8fdfe}
-.brand{color:#15536b}
-.brand-mark{background:linear-gradient(145deg,#48c8df,#1da9c8);box-shadow:0 6px 16px #2bb4d044}
-.brand-sub{color:#83a9b6}
-.live-pill{color:#397f91}
-.live-pill i{background:#35b9a9;box-shadow:0 0 0 4px #35b9a922}
-.top-message{color:#168aa8;box-shadow:0 5px 18px #2b9bb514}
-.hero{background:linear-gradient(115deg,#e4f7fb 0%,#a9deeb 54%,#55c2d9 100%)}
-.hero h1{color:#15536b}
-.hero h1 em{color:#fff;text-shadow:0 3px 16px #168aa833}
-.tag{color:#397f91}
-.eyebrow{color:#218ba5}
-.eyebrow-ball{background:#35b9d5;box-shadow:0 0 0 5px #35b9d533}
-.btn{background:linear-gradient(135deg,#35b9d5,#159bb9);color:#fff;box-shadow:0 5px 16px #159bb933}
-.btn2{background:transparent;border-color:#9bcbd6;color:#39798c;box-shadow:none}
-.hero .btn{background:#fff;color:#1685a0;box-shadow:0 8px 22px #168aa822}
-.hero-rate b{color:#15536b}.hero-rate small,.hero-note{color:#397f91}
+.topbar{background:#f8fdfe}.brand{color:#15536b}.brand-mark{background:linear-gradient(145deg,#48c8df,#1da9c8);box-shadow:0 6px 16px #2bb4d044}.brand-sub{color:#83a9b6}
+.live-pill{color:#397f91}.live-pill i{background:#35b9a9;box-shadow:0 0 0 4px #35b9a922}.top-message{color:#168aa8;box-shadow:0 5px 18px #2b9bb514}
+.hero{background:linear-gradient(115deg,#e4f7fb 0%,#a9deeb 54%,#55c2d9 100%)}.hero h1{color:#15536b}.hero h1 em{color:#fff;text-shadow:0 3px 16px #168aa833}.tag{color:#397f91}
+.eyebrow{color:#218ba5}.eyebrow-ball{background:#35b9d5;box-shadow:0 0 0 5px #35b9d533}
+.btn{background:linear-gradient(135deg,#35b9d5,#159bb9);color:#fff;box-shadow:0 5px 16px #159bb933}.btn2{background:transparent;border-color:#9bcbd6;color:#39798c;box-shadow:none}
+.hero .btn{background:#fff;color:#1685a0;box-shadow:0 8px 22px #168aa822}.hero-rate b{color:#15536b}.hero-rate small,.hero-note{color:#397f91}
 .hero-photo{background-image:linear-gradient(90deg,#a9deeb 0%,#a9deeb00 25%),url('photos/PICKLE.jpg');background-size:cover;background-position:center 38%;background-repeat:no-repeat}
-.photo-badge{color:#15536b;box-shadow:0 8px 24px #168aa822}
-.photo-badge>span:first-child{background:#dff5fa}
-.photo-badge small{color:#7398a5}
+.photo-badge{color:#15536b;box-shadow:0 8px 24px #168aa822}.photo-badge>span:first-child{background:#dff5fa}.photo-badge small{color:#7398a5}
 .hero-orb,.ball{background:radial-gradient(circle at 32% 28%,#c9f2f8 0%,#48c5dc 52%,#159bb9 100%);box-shadow:inset -5px -7px 10px #087e9622,0 6px 18px #168aa822}
-.st{color:#174f68}
-.section-kicker{color:#218ba5}
-.step-pill{color:#168ba8;background:#e0f4f8}
-.step-pill i{color:#8bb9c5}
-.court{border-color:#cce8ef;box-shadow:0 6px 18px #277f970d}
-.court b{color:#218ba5}
-.court.on{background:linear-gradient(145deg,#e5f8fb,#cceef4);border-color:#26b1cc;box-shadow:0 8px 22px #26b1cc22}
-.chip{border-color:#cce8ef;color:#39798c}
-.chip.on,.chip.nx{background:#25aecb;border-color:#25aecb;color:#fff}
-.dc{border-color:#d1eaf0;box-shadow:0 4px 12px #277f9709}
-.dc b{color:#28677d}
-.dc.sel{background:#2ab4d0;border-color:#2ab4d0;box-shadow:0 7px 18px #2ab4d044}
-.dc.sel b,.dc.sel small{color:#fff}
-.dc.sel .dot{background:#e6fbff}
-.legend{color:#7798a5}
-.dot.g{background:#35b9d5}.dot.y{background:#20a6c6}
-.hint{color:#168ba8}
-.slot{border-color:#d1eaf0;color:#39798c}
-.slot.sel{background:#def5f9;border:2px solid #25aecb;color:#176d85;box-shadow:0 5px 15px #25aecb22}
-.slot.l{background:#e9f7fa;color:#347d8d;border-color:#bfe6ed}
-.bar{border-color:#cce8ef;box-shadow:0 -8px 32px #247f971c}
-.bar .btn{background:linear-gradient(135deg,#35b9d5,#159bb9);color:#fff;box-shadow:0 5px 14px #25aecb44}
-.bar b{color:#15536b}.bar small{color:#7398a5}
-.sbg{background:#174b5c66}
-.sheet{box-shadow:0 -15px 50px #1d718522}
-.sheet h3{color:#15536b}
-.sum{background:#e3f5f9;color:#287d94}
-.fg label{color:#668797}
-.fg input{background:#f4fbfd;border-color:#cce8ef;color:#17465b}
-.fg input:focus{border-color:#25aecb;box-shadow:0 0 0 3px #25aecb1c}
-.tg{border-color:#a8dce6;color:#668797}
-.tg.on{border-color:#20a6c6;background:#dff5fa;color:#17465b}
-.price b{color:#1689a8}
-.copy-btn{background:linear-gradient(135deg,#35b9d5,#159bb9);box-shadow:0 5px 16px #159bb933}
-.copy-btn.copied{background:linear-gradient(135deg,#35B96D,#198B4B)}
-.social-overlay{background:rgba(23,70,91,.48)}
-.social-popup h3{color:#17465b}
-.social-link{border-color:#cce8ef;color:#17465b}
-.foot{color:#7898a5}
-.toast{background:#15536b;box-shadow:0 8px 22px #15536b33}
-.err{background:#fff0ef;border-color:#f0ceca;color:#a94742}
-.slot.b{background:#fff0ef;color:#bd7773;border-color:#efd8d7}
-@media(max-width:620px){
-  .hero-photo{background-image:linear-gradient(180deg,#a9deeb00 68%,#a9deeb 100%),url('photos/PICKLE.jpg');background-size:cover;background-position:center 30%;background-repeat:no-repeat}
-}
-
+.st{color:#174f68}.section-kicker{color:#218ba5}.step-pill{color:#168ba8;background:#e0f4f8}.step-pill i{color:#8bb9c5}
+.court{border-color:#cce8ef;box-shadow:0 6px 18px #277f970d}.court b{color:#218ba5}.court.on{background:linear-gradient(145deg,#e5f8fb,#cceef4);border-color:#26b1cc;box-shadow:0 8px 22px #26b1cc22}
+.chip{border-color:#cce8ef;color:#39798c}.chip.on,.chip.nx{background:#25aecb;border-color:#25aecb;color:#fff}
+.dc{border-color:#d1eaf0;box-shadow:0 4px 12px #277f9709}.dc b{color:#28677d}.dc.sel{background:#2ab4d0;border-color:#2ab4d0;box-shadow:0 7px 18px #2ab4d044}.dc.sel b,.dc.sel small{color:#fff}.dc.sel .dot{background:#e6fbff}
+.legend{color:#7798a5}.dot.g{background:#35b9d5}.dot.y{background:#20a6c6}.hint{color:#168ba8}
+.slot{border-color:#d1eaf0;color:#39798c}.slot.sel{background:#def5f9;border:2px solid #25aecb;color:#176d85;box-shadow:0 5px 15px #25aecb22}.slot.l{background:#e9f7fa;color:#347d8d;border-color:#bfe6ed}
+.bar{border-color:#cce8ef;box-shadow:0 -8px 32px #247f971c}.bar .btn{background:linear-gradient(135deg,#35b9d5,#159bb9);color:#fff;box-shadow:0 5px 14px #25aecb44}.bar b{color:#15536b}.bar small{color:#7398a5}
+.sbg{background:#174b5c66}.sheet{box-shadow:0 -15px 50px #1d718522}.sheet h3{color:#15536b}.sum{background:#e3f5f9;color:#287d94}
+.fg label{color:#668797}.fg input{background:#f4fbfd;border-color:#cce8ef;color:#17465b}.fg input:focus{border-color:#25aecb;box-shadow:0 0 0 3px #25aecb1c}
+.tg{border-color:#a8dce6;color:#668797}.tg.on{border-color:#20a6c6;background:#dff5fa;color:#17465b}.price b{color:#1689a8}
+.copy-btn{background:linear-gradient(135deg,#35b9d5,#159bb9);box-shadow:0 5px 16px #159bb933}.copy-btn.copied{background:linear-gradient(135deg,#35B96D,#198B4B)}
+.social-overlay{background:rgba(23,70,91,.48)}.social-popup h3{color:#17465b}.social-link{border-color:#cce8ef;color:#17465b}
+.foot{color:#7898a5}.toast{background:#15536b;box-shadow:0 8px 22px #15536b33}.err{background:#fff0ef;border-color:#f0ceca;color:#a94742}.slot.b{background:#fff0ef;color:#bd7773;border-color:#efd8d7}
+@media(max-width:620px){.hero-photo{background-image:linear-gradient(180deg,#a9deeb00 68%,#a9deeb 100%),url('photos/PICKLE.jpg');background-size:cover;background-position:center 30%;background-repeat:no-repeat}}
 /* MOBILE HOMEPAGE LAYOUT — TEXT LEFT, IMAGE RIGHT */
-@media (max-width: 620px) {
-  .hero {
-    margin: 4px 12px 20px;
-    min-height: 420px;
-    display: grid;
-    grid-template-columns: 1fr .9fr;
-    align-items: stretch;
-    text-align: left;
-    padding: 0;
-    border-radius: 26px;
-  }
-
-  .hero-copy {
-    min-width: 0;
-    padding: 24px 8px 24px 18px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-  }
-
-  .eyebrow {
-    font-size: .52rem;
-    letter-spacing: .10em;
-    gap: 6px;
-  }
-
-  .eyebrow-ball {
-    width: 8px;
-    height: 8px;
-    flex: none;
-  }
-
-  .hero h1 {
-    font-size: clamp(2.5rem, 8.5vw, 4.1rem);
-    line-height: .84;
-    margin: 16px 0 12px;
-  }
-
-  .hero .tag {
-    font-size: .76rem;
-    line-height: 1.45;
-    margin: 0 0 16px;
-  }
-
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 9px;
-  }
-
-  .hero .btn {
-    padding: 12px 14px;
-    font-size: .78rem;
-    gap: 8px;
-    white-space: nowrap;
-  }
-
-  .hero .btn span {
-    font-size: 1rem;
-  }
-
-  .hero-rate b {
-    font-size: .95rem;
-  }
-
-  .hero-rate small {
-    font-size: .62rem;
-  }
-  
-.hero-photo {
-  width: 100%;
-  height: 100%;
-  min-height: 420px;
-  clip-path: none;
-  background-image:
-    linear-gradient(
-      90deg,
-      #a9deeb 0%,
-      #a9deebcc 12%,
-      #a9deeb66 27%,
-      #a9deeb00 48%
-    ),
-    url('photos/PICKLE.jpg');
-  background-size: cover;
-  background-position: center center;
-  background-repeat: no-repeat;
+@media(max-width:620px){
+.hero{margin:4px 12px 20px;min-height:420px;display:grid;grid-template-columns:1fr .9fr;align-items:stretch;text-align:left;padding:0;border-radius:26px}
+.hero-copy{min-width:0;padding:24px 8px 24px 18px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.eyebrow{font-size:.52rem;letter-spacing:.10em;gap:6px}.eyebrow-ball{width:8px;height:8px;flex:none}
+.hero h1{font-size:clamp(2.5rem,8.5vw,4.1rem);line-height:.84;margin:16px 0 12px}
+.hero .tag{font-size:.76rem;line-height:1.45;margin:0 0 16px}
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.hero .btn{padding:12px 14px;font-size:.78rem;gap:8px;white-space:nowrap}.hero .btn span{font-size:1rem}
+.hero-rate b{font-size:.95rem}.hero-rate small{font-size:.62rem}
+.hero-photo{width:100%;height:100%;min-height:420px;clip-path:none;background-image:linear-gradient(90deg,#a9deeb 0%,#a9deebcc 12%,#a9deeb66 27%,#a9deeb00 48%),url('photos/PICKLE.jpg');background-size:cover;background-position:center center;background-repeat:no-repeat}
+.hero-orb.orb-one{right:43%;top:12%}.hero-orb.orb-two{right:5%;top:25%}
+.wrap{padding:18px 15px 28px}.courts{gap:8px}.court{padding:15px 5px;border-radius:17px}.court b{font-size:1rem}.court small{font-size:.61rem}
+.sg{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.slot{font-size:.78rem;min-height:48px}
+.bar{width:calc(100% - 18px);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}.bar .btn{padding:.8rem .9rem;font-size:.85rem}.bar b{font-size:.8rem}.bar small{font-size:.7rem}
 }
-
-  .hero-orb.orb-one {
-    right: 43%;
-    top: 12%;
-  }
-
-  .hero-orb.orb-two {
-    right: 5%;
-    top: 25%;
-  }
-
-  .wrap {
-    padding: 18px 15px 28px;
-  }
-
-  .courts {
-    gap: 8px;
-  }
-
-  .court {
-    padding: 15px 5px;
-    border-radius: 17px;
-  }
-
-  .court b {
-    font-size: 1rem;
-  }
-
-  .court small {
-    font-size: .61rem;
-  }
-
-  .sg {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .slot {
-    font-size: .78rem;
-    min-height: 48px;
-  }
-
-  .bar {
-    width: calc(100% - 18px);
-    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-  }
-
-  .bar .btn {
-    padding: .8rem .9rem;
-    font-size: .85rem;
-  }
-
-  .bar b {
-    font-size: .8rem;
-  }
-
-  .bar small {
-    font-size: .7rem;
-  }
-}
-
 /* EXTRA SMALL PHONES */
-@media (max-width: 380px) {
-  .hero {
-    grid-template-columns: 1fr .82fr;
-    min-height: 390px;
-  }
-
-  .hero-copy {
-    padding-left: 14px;
-    padding-right: 5px;
-  }
-
-  .hero h1 {
-    font-size: 2.45rem;
-  }
-
-  .hero .tag {
-    font-size: .7rem;
-  }
-
-  .hero .btn {
-    padding: 10px 11px;
-    font-size: .7rem;
-  }
-
-  .hero-photo {
-    min-height: 390px;
-  }
+@media(max-width:380px){
+.hero{grid-template-columns:1fr .82fr;min-height:390px}
+.hero-copy{padding-left:14px;padding-right:5px}
+.hero h1{font-size:2.45rem}.hero .tag{font-size:.7rem}
+.hero .btn{padding:10px 11px;font-size:.7rem}.hero-photo{min-height:390px}
 }
-
+/* SUCCESSFUL COPY STATE */
+.sheet.copied{background:#F0FFF4;box-shadow:inset 0 0 0 3px #72CF91;transition:background .3s ease}
+.sheet.copied .fg input{background:#EFFAF1;border:2px solid #8BD49A;color:#247443;box-shadow:0 0 0 2px #8BD49A22}
+.sheet.copied .sum{background:#DDF8E5;color:#247443}
+.sheet.copied .price b{color:#198B4B}
+.copy-btn{transition:background .3s ease,transform .2s ease}
+.copy-btn.copied{background:linear-gradient(135deg,#35B96D,#198B4B);color:#fff;box-shadow:0 5px 16px #198B4B33}
 </style>
-
 </head>
 <body>
 <div id="home">
@@ -381,6 +179,7 @@ body{background:radial-gradient(circle at 10% 0%,#e2f7fb 0,transparent 32rem),li
     <a class="brand" href="#home"><span class="brand-mark">P</span><span>PICKLEBALL<span class="brand-sub">COURT BOOKING</span></span></a>
     <div class="top-actions"><span class="live-pill"><i></i> LIVE AVAILABILITY</span><button class="top-message" onclick="openMessagePopup()">Message us ↗</button></div>
   </header>
+
   <section class="hero">
     <div class="hero-copy">
       <span class="eyebrow"><span class="eyebrow-ball"></span> YOUR NEXT GAME STARTS HERE</span>
@@ -388,12 +187,7 @@ body{background:radial-gradient(circle at 10% 0%,#e2f7fb 0,transparent 32rem),li
       <p class="tag">Find your court. Pick your time. We'll handle the rest.</p>
       <div class="hero-actions"><button class="btn" onclick="document.getElementById('book').scrollIntoView({behavior:'smooth'})">Book a court <span>→</span></button><span class="hero-rate"><b>₱350</b><small>per hour</small></span></div>
     </div>
-
-    <!-- HOMEPAGE IMAGE -->
-    <div class="hero-photo">
-
-    </div>
-
+    <div class="hero-photo"></div>
     <div class="hero-orb orb-one"></div>
     <div class="hero-orb orb-two"></div>
   </section>
@@ -418,6 +212,7 @@ body{background:radial-gradient(circle at 10% 0%,#e2f7fb 0,transparent 32rem),li
       <div class="sg" id="sg"></div>
     </div>
   </div>
+
   <div class="foot">Open 5:00 AM – 10:00 PM • Courts 1, 2 &amp; 3</div>
   <div class="bar" id="bar">
     <div><b id="barInfo"></b><small id="barTime"></small></div>
@@ -437,7 +232,7 @@ body{background:radial-gradient(circle at 10% 0%,#e2f7fb 0,transparent 32rem),li
     <div class="row" id="adds"></div>
     <div class="price"><span>Total</span><b id="priceAmount"></b></div>
     <p class="copy-instruction">Your booking details are ready. Copy them, then send them to us in Messenger or Instagram to coordinate your reservation.</p>
-    <button class="copy-btn" id="copyBtn" onclick="copyBookingDetails()">📋 COPY &amp; CONTINUE TO CHAT →</button>
+    <button class="copy-btn" id="copyBtn" onclick="handleBookingButton()">📋 COPY DETAILS</button>
   </div>
 </div>
 
@@ -478,97 +273,96 @@ const db = getFirestore(initializeApp({
 const $ = id => document.getElementById(id);
 const HOURS = [5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21];
 const PRICE = 350;
-const COURT_NAMES = { A: 'Court 1', B: 'Court 2', C: 'Court 3' };
-const COURTS = { A: 'Left Side', B: 'Center', C: 'Right Side' };
+const COURT_NAMES = { A:'Court 1', B:'Court 2', C:'Court 3' };
+const COURTS = { A:'Left Side', B:'Center', C:'Right Side' };
 const courtName = c => COURT_NAMES[c] || `Court ${c}`;
-const ADDONS = [{ id: 'paddle', name: '🏓 Paddle', price: 50 }, { id: 'balls', name: '🟡 Balls', price: 30 }];
+const ADDONS = [{id:'paddle',name:'🏓 Paddle',price:50},{id:'balls',name:'🟡 Balls',price:30}];
 
-let court = 'A', date = null, start = null, dur = 1, stripStart = new Date();
-let copiedBookingText = '';
-let adds = new Set(), bookings = [], locks = {}, ready = { b: 0, l: 0 };
+let court='A', date=null, start=null, dur=1, stripStart=new Date();
+let copiedBookingText='';
+let adds=new Set(), bookings=[], locks={}, ready={b:0,l:0};
 
-const fmt = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const pretty = s => { const [y,m,d] = s.split('-'); return new Date(Number(y), Number(m)-1, Number(d)).toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' }); };
-const hl = h => `${h % 12 || 12}:00 ${h >= 12 ? 'PM' : 'AM'}`;
-const peso = n => '₱' + n.toLocaleString('en-PH');
-const buzz = () => navigator.vibrate && navigator.vibrate(10);
-const total = () => dur * PRICE + ADDONS.filter(a => adds.has(a.id)).reduce((s,a) => s + a.price, 0);
-const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2400); };
+const fmt=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const pretty=s=>{const [y,m,d]=s.split('-');return new Date(Number(y),Number(m)-1,Number(d)).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});};
+const hl=h=>`${h%12||12}:00 ${h>=12?'PM':'AM'}`;
+const peso=n=>'₱'+n.toLocaleString('en-PH');
+const buzz=()=>navigator.vibrate&&navigator.vibrate(10);
+const total=()=>dur*PRICE+ADDONS.filter(a=>adds.has(a.id)).reduce((s,a)=>s+a.price,0);
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400);};
 
-function state(c, d, h) {
-  const n = new Date();
-  if (d === fmt(n) && h <= n.getHours()) return 'p';
-  if (bookings.some(b => b.court === c && b.date === d && b.status !== 'cancelled' && h >= b.start && h < b.start + b.duration)) return 'b';
-  const l = locks[`${c}_${d}_${h}`];
-  return l && l.expires > Date.now() ? 'l' : '';
+function state(c,d,h){
+  const n=new Date();
+  if(d===fmt(n)&&h<=n.getHours())return 'p';
+  if(bookings.some(b=>b.court===c&&b.date===d&&b.status!=='cancelled'&&h>=b.start&&h<b.start+b.duration))return 'b';
+  const l=locks[`${c}_${d}_${h}`];
+  return l&&l.expires>Date.now()?'l':'';
 }
-const openCount = (c,d) => HOURS.filter(h => !state(c,d,h)).length;
-const fits = (s,d) => {
-  if (!date || s === null || s + d > 22) return false;
-  for (let h=s; h<s+d; h++) if (state(court,date,h)) return false;
+const openCount=(c,d)=>HOURS.filter(h=>!state(c,d,h)).length;
+const fits=(s,d)=>{
+  if(!date||s===null||s+d>22)return false;
+  for(let h=s;h<s+d;h++)if(state(court,date,h))return false;
   return true;
 };
 
-onSnapshot(collection(db,'bookings'), snap => {
-  bookings = snap.docs.map(d => ({ id:d.id, ...d.data() }));
-  ready.b = 1; refresh();
-}, e => { console.error(e); toast('Unable to load bookings. Please refresh.'); });
+onSnapshot(collection(db,'bookings'),snap=>{
+  bookings=snap.docs.map(d=>({id:d.id,...d.data()}));
+  ready.b=1;refresh();
+},e=>{console.error(e);toast('Unable to load bookings. Please refresh.');});
 
-onSnapshot(collection(db,'locks'), snap => {
-  locks = {};
-  const now = Date.now();
-  snap.forEach(d => {
-    const x = d.data();
-    if (x.expires > now) locks[d.id] = x;
-    else deleteDoc(doc(db,'locks',d.id)).catch(() => {});
+onSnapshot(collection(db,'locks'),snap=>{
+  locks={};
+  const now=Date.now();
+  snap.forEach(d=>{
+    const x=d.data();
+    if(x.expires>now)locks[d.id]=x;
+    else deleteDoc(doc(db,'locks',d.id)).catch(()=>{});
   });
-  ready.l = 1; refresh();
-}, e => { console.error(e); toast('Unable to load live availability.'); });
+  ready.l=1;refresh();
+},e=>{console.error(e);toast('Unable to load live availability.');});
 
-function refresh(){ renderStrip(); renderSlots(false); renderDur(); }
+function refresh(){renderStrip();renderSlots(false);renderDur();}
 
-$('courts').innerHTML = Object.entries(COURTS).map(([k,v]) =>
+$('courts').innerHTML=Object.entries(COURTS).map(([k,v])=>
   `<button class="court${k==='A'?' on':''}" data-c="${k}" onclick="selectCourt('${k}')"><b>${courtName(k)}</b><small>${v}</small></button>`
 ).join('');
 
 function resetCopyState(){
-  copiedBookingText = '';
+  copiedBookingText='';
   document.querySelector('.sheet').classList.remove('copied');
   $('copyBtn').classList.remove('copied');
-  $('copyBtn').textContent = '📋 COPY & CONTINUE TO CHAT →';
+  $('copyBtn').textContent='📋 COPY DETAILS';
 }
 
 function invalidateCopy(){
-  if (copiedBookingText) {
+  if(copiedBookingText){
     resetCopyState();
     toast('Your booking changed. Please copy the details again.');
   }
 }
 
 function showErr(message){
-  const el = $('formError');
-  el.textContent = message;
+  const el=$('formError');
+  el.textContent=message;
   el.classList.add('show');
 }
-
-function clearErr(){ $('formError').classList.remove('show'); }
+function clearErr(){$('formError').classList.remove('show');}
 
 function selectCourt(c){
-  if (court !== c) invalidateCopy();
-  court = c; start = null; buzz();
-  document.querySelectorAll('.court').forEach(t => t.classList.toggle('on',t.dataset.c===c));
-  renderStrip(); renderSlots(true); renderDur(); updateBar();
+  if(court!==c)invalidateCopy();
+  court=c;start=null;buzz();
+  document.querySelectorAll('.court').forEach(t=>t.classList.toggle('on',t.dataset.c===c));
+  renderStrip();renderSlots(true);renderDur();updateBar();
 }
 
 function renderStrip(){
-  const el=$('strip'), today=new Date(); today.setHours(0,0,0,0);
+  const el=$('strip'),today=new Date();today.setHours(0,0,0,0);
   el.innerHTML='';
   for(let i=0;i<14;i++){
-    const d=new Date(stripStart); d.setDate(d.getDate()+i);
-    if(d<today) continue;
-    const s=fmt(d), b=document.createElement('button');
+    const d=new Date(stripStart);d.setDate(d.getDate()+i);
+    if(d<today)continue;
+    const s=fmt(d),b=document.createElement('button');
     let dot='';
-    if(ready.b&&ready.l){ const o=openCount(court,s); dot=o===0?'r':o<=4?'y':'g'; }
+    if(ready.b&&ready.l){const o=openCount(court,s);dot=o===0?'r':o<=4?'y':'g';}
     b.className='dc'+(s===date?' sel':'');
     b.innerHTML=`<small>${s===fmt(new Date())?'Today':d.toLocaleDateString('en-US',{weekday:'short'})}</small><b>${d.getDate()}</b><i class="dot ${dot}"></i>`;
     b.onclick=()=>pickDate(s);
@@ -577,16 +371,16 @@ function renderStrip(){
 }
 
 function pickDate(s){
-  if(date !== s) invalidateCopy();
-  date=s; start=null; buzz();
-  renderStrip(); renderSlots(true); renderDur(); updateBar();
+  if(date!==s)invalidateCopy();
+  date=s;start=null;buzz();
+  renderStrip();renderSlots(true);renderDur();updateBar();
   const sel=document.querySelector('.dc.sel');
-  if(sel) sel.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+  if(sel)sel.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
 }
 
 function quick(k){
-  const d=new Date(); d.setHours(0,0,0,0); stripStart=new Date(d);
-  if(k==='tom') d.setDate(d.getDate()+1);
+  const d=new Date();d.setHours(0,0,0,0);stripStart=new Date(d);
+  if(k==='tom')d.setDate(d.getDate()+1);
   if(k==='wknd'){const w=d.getDay();if(w!==0&&w!==6)d.setDate(d.getDate()+(6-w));}
   pickDate(fmt(d));
 }
@@ -623,9 +417,7 @@ function renderSlots(anim){
   if(!(ready.b&&ready.l)){g.innerHTML='<div class="slot sk"></div>'.repeat(12);$('hint').textContent='Checking availability…';return;}
   const open=openCount(court,date);
   const bk=bookings.filter(b=>b.court===court&&b.date===date&&b.status!=='cancelled').length;
-  $('hint').textContent=open===0?'Fully booked — tap ⚡ Next available'
-    :open<=4?`🔥 Only ${open} slot${open>1?'s':''} left`
-    :`${open} slots open`+(bk?` • ${bk} booking${bk>1?'s':''} made`:'');
+  $('hint').textContent=open===0?'Fully booked — tap ⚡ Next available':open<=4?`🔥 Only ${open} slot${open>1?'s':''} left`:`${open} slots open`+(bk?` • ${bk} booking${bk>1?'s':''} made`:'');
   g.innerHTML='';
   HOURS.forEach((h,i)=>{
     const st=state(court,date,h),e=document.createElement('button');
@@ -639,7 +431,7 @@ function renderSlots(anim){
 }
 
 function pickSlot(h){
-  if(start !== h) invalidateCopy();
+  if(start!==h)invalidateCopy();
   buzz();start=h;
   while(dur>1&&!fits(h,dur))dur--;
   renderSlots(false);renderDur();updateBar();
@@ -689,7 +481,7 @@ function openSheet(){
   $('sbg').classList.add('open');
 }
 
-function closeSheet(){ $('sbg').classList.remove('open'); }
+function closeSheet(){$('sbg').classList.remove('open');}
 
 function validate(){
   const name=$('fullName').value.trim();
@@ -730,10 +522,34 @@ function buildBookingDetails(v){
   ].join('\n');
 }
 
+function handleBookingButton(){
+  // First click: copy the booking details.
+  if(!copiedBookingText){
+    copyBookingDetails();
+    return;
+  }
+
+  // Second click: revalidate all information before opening chat choices.
+  clearErr();
+  const v=validate();
+  if(!v)return;
+
+  const latestDetails=buildBookingDetails(v);
+  if(copiedBookingText!==latestDetails){
+    resetCopyState();
+    showErr('Your booking information changed. Please copy your details again.');
+    return;
+  }
+
+  closeSheet();
+  openMessagePopup();
+}
+
 async function copyBookingDetails(){
   clearErr();
   const v=validate();
   if(!v)return;
+
   const details=buildBookingDetails(v);
 
   try{
@@ -746,7 +562,8 @@ async function copyBookingDetails(){
       temp.style.left='-9999px';
       temp.style.top='0';
       document.body.appendChild(temp);
-      temp.focus();temp.select();
+      temp.focus();
+      temp.select();
       const success=document.execCommand('copy');
       temp.remove();
       if(!success)throw new Error('Copy command failed');
@@ -755,15 +572,17 @@ async function copyBookingDetails(){
     copiedBookingText=details;
     document.querySelector('.sheet').classList.add('copied');
     $('copyBtn').classList.add('copied');
-    $('copyBtn').textContent='✓ COPIED — OPENING CHAT OPTIONS…';
+    $('copyBtn').textContent='✓ CONTINUE TO CHAT →';
 
     try{
-      localStorage.setItem('pbCustomer',JSON.stringify({name:v.name,fb:v.fb,phone:v.phone}));
-    }catch(error){console.warn('Could not save customer details:',error);}
+      localStorage.setItem('pbCustomer',JSON.stringify({
+        name:v.name,fb:v.fb,phone:v.phone
+      }));
+    }catch(error){
+      console.warn('Could not save customer details:',error);
+    }
 
-    toast('Booking details copied! Choose where to message us.');
-    closeSheet();
-    openMessagePopup();
+    toast('Copied Successfully!');
   }catch(error){
     console.error('Copy failed:',error);
     resetCopyState();
@@ -771,32 +590,7 @@ async function copyBookingDetails(){
   }
 }
 
-function proceedToPayment(){
-  clearErr();
-  const v=validate();
-  if(!v)return;
-
-  if(!copiedBookingText){
-    showErr('Copying your booking details is required. Please click COPY BOOKING DETAILS first.');
-    return;
-  }
-
-  const latestDetails=buildBookingDetails(v);
-  if(copiedBookingText!==latestDetails){
-    resetCopyState();
-    showErr('Your booking information has changed. Please copy your updated details again.');
-    return;
-  }
-
-  try{
-    localStorage.setItem('pbCustomer',JSON.stringify({name:v.name,fb:v.fb,phone:v.phone}));
-  }catch(error){console.warn('Could not save customer details:',error);}
-
-  closeSheet();
-  openMessagePopup();
-}
-
-function openMessagePopup(){ $('socialPopup').classList.add('show'); }
+function openMessagePopup(){$('socialPopup').classList.add('show');}
 function closeMessagePopup(event){
   if(event&&event.target!==$('socialPopup'))return;
   $('socialPopup').classList.remove('show');
@@ -811,8 +605,8 @@ function closeMessagePopup(event){
 
 Object.assign(window,{
   selectCourt,quick,nextAvail,setDur,toggleAdd,
-  openSheet,closeSheet,copyBookingDetails,
-  proceedToPayment,openMessagePopup,closeMessagePopup
+  openSheet,closeSheet,handleBookingButton,copyBookingDetails,
+  openMessagePopup,closeMessagePopup
 });
 
 // Restore previously entered customer details, if available.
@@ -821,7 +615,9 @@ try{
   $('fullName').value=saved.name||'';
   $('fbAccount').value=saved.fb||'';
   $('phone').value=saved.phone||'';
-}catch(error){console.warn('Could not restore saved customer details:',error);}
+}catch(error){
+  console.warn('Could not restore saved customer details:',error);
+}
 
 // Show today's availability on first load.
 pickDate(fmt(new Date()));
