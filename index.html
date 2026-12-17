@@ -190,6 +190,182 @@ body{background:radial-gradient(circle at 10% 0%,#e2f7fb 0,transparent 32rem),li
 @media(max-width:620px){
   .hero-photo{background-image:linear-gradient(180deg,#a9deeb00 68%,#a9deeb 100%),url('photos/PICKLE.jpg');background-size:cover;background-position:center 30%;background-repeat:no-repeat}
 }
+
+/* MOBILE HOMEPAGE LAYOUT — TEXT LEFT, IMAGE RIGHT */
+@media (max-width: 620px) {
+  .hero {
+    margin: 4px 12px 20px;
+    min-height: 420px;
+    display: grid;
+    grid-template-columns: 1fr .9fr;
+    align-items: stretch;
+    text-align: left;
+    padding: 0;
+    border-radius: 26px;
+  }
+
+  .hero-copy {
+    min-width: 0;
+    padding: 24px 8px 24px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .eyebrow {
+    font-size: .52rem;
+    letter-spacing: .10em;
+    gap: 6px;
+  }
+
+  .eyebrow-ball {
+    width: 8px;
+    height: 8px;
+    flex: none;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.5rem, 8.5vw, 4.1rem);
+    line-height: .84;
+    margin: 16px 0 12px;
+  }
+
+  .hero .tag {
+    font-size: .76rem;
+    line-height: 1.45;
+    margin: 0 0 16px;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .hero .btn {
+    padding: 12px 14px;
+    font-size: .78rem;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  .hero .btn span {
+    font-size: 1rem;
+  }
+
+  .hero-rate b {
+    font-size: .95rem;
+  }
+
+  .hero-rate small {
+    font-size: .62rem;
+  }
+
+  .hero-photo {
+    width: 100%;
+    height: 100%;
+    min-height: 420px;
+    clip-path: none;
+    background-image:
+      linear-gradient(90deg, #a9deeb00 75%, #a9deeb22 100%),
+      url('photos/PICKLE.jpg');
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+  }
+
+  .hero-orb.orb-one {
+    right: 43%;
+    top: 12%;
+  }
+
+  .hero-orb.orb-two {
+    right: 5%;
+    top: 25%;
+  }
+
+  .wrap {
+    padding: 18px 15px 28px;
+  }
+
+  .courts {
+    gap: 8px;
+  }
+
+  .court {
+    padding: 15px 5px;
+    border-radius: 17px;
+  }
+
+  .court b {
+    font-size: 1rem;
+  }
+
+  .court small {
+    font-size: .61rem;
+  }
+
+  .sg {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .slot {
+    font-size: .78rem;
+    min-height: 48px;
+  }
+
+  .bar {
+    width: calc(100% - 18px);
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .bar .btn {
+    padding: .8rem .9rem;
+    font-size: .85rem;
+  }
+
+  .bar b {
+    font-size: .8rem;
+  }
+
+  .bar small {
+    font-size: .7rem;
+  }
+}
+
+/* EXTRA SMALL PHONES */
+@media (max-width: 380px) {
+  .hero {
+    grid-template-columns: 1fr .82fr;
+    min-height: 390px;
+  }
+
+  .hero-copy {
+    padding-left: 14px;
+    padding-right: 5px;
+  }
+
+  .hero h1 {
+    font-size: 2.45rem;
+  }
+
+  .hero .tag {
+    font-size: .7rem;
+  }
+
+  .hero .btn {
+    padding: 10px 11px;
+    font-size: .7rem;
+  }
+
+  .hero-photo {
+    min-height: 390px;
+  }
+}
+
 </style>
 
 </head>
@@ -215,7 +391,6 @@ body{background:radial-gradient(circle at 10% 0%,#e2f7fb 0,transparent 32rem),li
     <div class="hero-orb orb-one"></div>
     <div class="hero-orb orb-two"></div>
   </section>
-    </section>
 
   <div class="wrap" id="book">
     <h2 class="st court-label">Choose your court</h2>
