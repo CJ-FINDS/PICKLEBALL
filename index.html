@@ -172,6 +172,62 @@ body{background:radial-gradient(circle at 10% 0%,#e2f7fb 0,transparent 32rem),li
 .copy-btn{transition:background .3s ease,transform .2s ease}
 .copy-btn.copied{background:linear-gradient(135deg,#35B96D,#198B4B);color:#fff;box-shadow:0 5px 16px #198B4B33}
 </style>
+<style id="mobile-motion">
+/* ===== Mobile motion + usability layer ===== */
+@keyframes heroIn{from{opacity:0;transform:translateY(24px)}}
+@keyframes photoIn{from{opacity:0;transform:scale(1.08)}}
+@keyframes selPop{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes ctaPulse{0%,100%{box-shadow:0 8px 22px #168aa822,0 0 0 0 #ffffffb0}50%{box-shadow:0 8px 22px #168aa822,0 0 0 11px #ffffff00}}
+@keyframes nudge{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes copyPop{0%{transform:scale(.96)}50%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes burst{from{opacity:1;transform:translate(0,0) scale(1)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}}
+
+/* Sticky header so "Message us" is always one tap away */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(248,253,254,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding-top:calc(14px + env(safe-area-inset-top));transition:box-shadow .25s}
+.topbar.scrolled{box-shadow:0 6px 20px #15536b1a}
+
+/* Hero entrance */
+.hero-copy>*{animation:heroIn .75s cubic-bezier(.2,.8,.2,1) backwards}
+.hero-copy>:nth-child(1){animation-delay:.05s}.hero-copy>:nth-child(2){animation-delay:.15s}.hero-copy>:nth-child(3){animation-delay:.27s}.hero-copy>:nth-child(4){animation-delay:.38s}
+.hero-photo{animation:photoIn 1.2s ease-out backwards}
+.hero-orb{animation:float 6s ease-in-out infinite}.hero-orb.orb-two{animation-duration:5s;animation-delay:1.2s}
+.hero .btn{animation:ctaPulse 2.4s ease-in-out infinite}
+
+/* Scroll reveal (class added by JS only when supported) */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.courts.reveal.in .court{animation:rise .5s backwards}
+.courts.reveal.in .court:nth-child(2){animation-delay:.08s}.courts.reveal.in .court:nth-child(3){animation-delay:.16s}
+
+/* Selection feedback */
+.court.on b{animation:selPop .32s}
+.slot.sel{animation:selPop .28s}
+.strip{scroll-margin-top:84px}
+.chip.dchip{flex-direction:column;justify-content:center;gap:1px;line-height:1.15;padding:6px 4px}
+.chip.dchip small{font-size:.66rem;font-weight:700;opacity:.8}
+#barPrice{display:inline-block}.bump{animation:bump .35s}
+
+/* Booking bar: friendly nudge when it first appears */
+.bar.show .btn{animation:nudge 1.6s ease-in-out .6s 3}
+
+/* Details sheet: staggered fields, error shake, copy success */
+.open .sheet>*:not(.grab):not(.err):not(.copy-btn){animation:rise .45s backwards}
+.open .sheet>:nth-child(2){animation-delay:.03s}.open .sheet>:nth-child(3){animation-delay:.06s}.open .sheet>:nth-child(5){animation-delay:.10s}.open .sheet>:nth-child(6){animation-delay:.14s}.open .sheet>:nth-child(7){animation-delay:.18s}.open .sheet>:nth-child(8){animation-delay:.22s}.open .sheet>:nth-child(9){animation-delay:.26s}.open .sheet>:nth-child(10){animation-delay:.30s}
+.open .sheet>.copy-btn{animation:rise .45s .34s backwards}
+.open .sheet>.copy-btn.copied{animation:copyPop .5s}
+.err.show{animation:shake .4s}
+.confetti{position:fixed;width:9px;height:9px;margin:-4px 0 0 -4px;border-radius:50%;z-index:7000;pointer-events:none;animation:burst .75s ease-out forwards}
+
+/* Message popup */
+.social-overlay.show .social-link{animation:rise .4s backwards}
+.social-overlay.show .social-link:nth-child(1){animation-delay:.08s}.social-overlay.show .social-link:nth-child(2){animation-delay:.16s}
+
+@media(prefers-reduced-motion:reduce){
+  .reveal{opacity:1!important;transform:none!important}
+}
+</style>
 </head>
 <body>
 <div id="home">
@@ -290,6 +346,26 @@ const peso=n=>'₱'+n.toLocaleString('en-PH');
 const buzz=()=>navigator.vibrate&&navigator.vibrate(10);
 const total=()=>dur*PRICE+ADDONS.filter(a=>adds.has(a.id)).reduce((s,a)=>s+a.price,0);
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400);};
+const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const smoothB=reduceMotion?'auto':'smooth';
+const setPrice=(el,txt)=>{
+  if(el.textContent===txt)return;
+  el.textContent=txt;
+  if(reduceMotion)return;
+  el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');
+};
+function burst(el){
+  if(reduceMotion)return;
+  const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const colors=['#35b9d5','#159bb9','#35B96D','#F5D928','#FF9F68'];
+  for(let i=0;i<14;i++){
+    const p=document.createElement('i');p.className='confetti';
+    const a=Math.random()*Math.PI*2,dist=50+Math.random()*70;
+    p.style.cssText=`left:${cx}px;top:${cy}px;background:${colors[i%colors.length]};--dx:${Math.cos(a)*dist}px;--dy:${Math.sin(a)*dist-30}px`;
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),800);
+  }
+}
 
 function state(c,d,h){
   const n=new Date();
@@ -345,7 +421,9 @@ function invalidateCopy(){
 function showErr(message){
   const el=$('formError');
   el.textContent=message;
-  el.classList.add('show');
+  el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
+  el.scrollIntoView({block:'nearest',behavior:smoothB});
+  if(navigator.vibrate)navigator.vibrate([40,30,40]);
 }
 function clearErr(){$('formError').classList.remove('show');}
 
@@ -358,6 +436,7 @@ function selectCourt(c){
 
 function renderStrip(){
   const el=$('strip'),today=new Date();today.setHours(0,0,0,0);
+  const prevScroll=el.scrollLeft;
   el.innerHTML='';
   for(let i=0;i<14;i++){
     const d=new Date(stripStart);d.setDate(d.getDate()+i);
@@ -367,24 +446,32 @@ function renderStrip(){
     if(ready.b&&ready.l){const o=openCount(court,s);dot=o===0?'r':o<=4?'y':'g';}
     b.className='dc'+(s===date?' sel':'');
     b.innerHTML=`<small>${s===fmt(new Date())?'Today':d.toLocaleDateString('en-US',{weekday:'short'})}</small><b>${d.getDate()}</b><i class="dot ${dot}"></i>`;
-    b.onclick=()=>pickDate(s);
+    b.onclick=()=>pickDate(s,true);
     el.appendChild(b);
   }
+  el.scrollLeft=prevScroll;
 }
 
-function pickDate(s){
+function pickDate(s,go){
   if(date!==s)invalidateCopy();
   date=s;start=null;buzz();
   renderStrip();renderSlots(true);renderDur();updateBar();
-  const sel=document.querySelector('.dc.sel');
-  if(sel)sel.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+  const sel=document.querySelector('.dc.sel'),strip=$('strip');
+  if(sel){
+    const r=sel.getBoundingClientRect(),sr=strip.getBoundingClientRect();
+    strip.scrollTo({left:strip.scrollLeft+(r.left-sr.left)-(sr.width-r.width)/2,behavior:smoothB});
+  }
+  // When a customer taps a date, bring the available times up so they don't have to hunt for them.
+  if(go)requestAnimationFrame(()=>{
+    if($('slots').getBoundingClientRect().top>innerHeight*.6)strip.scrollIntoView({behavior:smoothB,block:'start'});
+  });
 }
 
 function quick(k){
   const d=new Date();d.setHours(0,0,0,0);stripStart=new Date(d);
   if(k==='tom')d.setDate(d.getDate()+1);
   if(k==='wknd'){const w=d.getDay();if(w!==0&&w!==6)d.setDate(d.getDate()+(6-w));}
-  pickDate(fmt(d));
+  pickDate(fmt(d),true);
 }
 
 $('dp').min=fmt(new Date());
@@ -392,7 +479,7 @@ $('dp').onchange=e=>{
   if(!e.target.value)return;
   const [y,m,d]=e.target.value.split('-');
   stripStart=new Date(Number(y),Number(m)-1,Number(d));
-  pickDate(e.target.value);
+  pickDate(e.target.value,true);
 };
 
 function nextAvail(){
@@ -443,7 +530,7 @@ function renderDur(){
   const r=$('durRow');
   if(start===null){r.classList.add('hide');return;}
   r.classList.remove('hide');
-  r.innerHTML=[1,2,3,4].map(d=>`<button class="chip${d===dur?' on':''}" ${fits(start,d)?'':'disabled'} onclick="setDur(${d})">${d}h</button>`).join('');
+  r.innerHTML=[1,2,3,4].map(d=>`<button class="chip dchip${d===dur?' on':''}" ${fits(start,d)?'':'disabled'} onclick="setDur(${d})">${d}h<small>${peso(d*PRICE)}</small></button>`).join('');
 }
 
 function setDur(d){
@@ -456,13 +543,13 @@ function updateBar(){
   if(start===null){bar.classList.remove('show');return;}
   $('barInfo').textContent=`${courtName(court)} • ${pretty(date)}`;
   $('barTime').textContent=`${hl(start)} – ${hl(start+dur)}`;
-  $('barPrice').textContent=peso(total());
+  setPrice($('barPrice'),peso(total()));
   bar.classList.add('show');
 }
 
 function renderAdds(){
   $('adds').innerHTML=ADDONS.map(a=>`<button class="tg${adds.has(a.id)?' on':''}" onclick="toggleAdd('${a.id}')">${a.name} +₱${a.price}</button>`).join('');
-  $('priceAmount').textContent=peso(total());
+  setPrice($('priceAmount'),peso(total()));
 }
 
 function toggleAdd(id){
@@ -553,6 +640,7 @@ async function copyBookingDetails(){
     document.querySelector('.sheet').classList.add('copied');
     $('copyBtn').classList.add('copied');
     $('copyBtn').textContent='✓ COPIED';
+    burst($('copyBtn'));
 
     try{
       localStorage.setItem('pbCustomer',JSON.stringify({
@@ -610,6 +698,21 @@ try{
 }catch(error){
   console.warn('Could not restore saved customer details:',error);
 }
+
+// Scroll-reveal sections (only when supported, so content is never stuck hidden).
+(function(){
+  if(reduceMotion||!('IntersectionObserver' in window))return;
+  const els=[...document.querySelectorAll('.wrap > *:not(#slots), .foot')];
+  els.forEach(e=>e.classList.add('reveal'));
+  const io=new IntersectionObserver(es=>es.forEach(x=>{
+    if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}
+  }),{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+  els.forEach(e=>io.observe(e));
+})();
+
+// Header gets a soft shadow once the page scrolls.
+const topbar=document.querySelector('.topbar');
+addEventListener('scroll',()=>topbar.classList.toggle('scrolled',scrollY>8),{passive:true});
 
 // Show today's availability on first load.
 pickDate(fmt(new Date()));
